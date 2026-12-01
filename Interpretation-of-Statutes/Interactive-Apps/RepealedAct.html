@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Repealed Act Mystery | IOS Challenge</title>
+<style>
+:root{--navy:#172b40;--blue:#315d7a;--paper:#f5f3ee;--line:#d9dce2;--green:#176b45;--red:#a43b32}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:#172235;font-family:Georgia,serif;line-height:1.6}
+header{background:var(--navy);color:white;padding:35px 20px;text-align:center}
+header small{letter-spacing:3px;color:#b9d1e2;font-family:Arial,sans-serif}
+header h1{font-size:clamp(30px,5vw,46px);margin:12px 0}
+header p{font-family:Arial,sans-serif;color:#dce7ef}
+.container{max-width:850px;margin:30px auto;padding:0 16px}
+.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:25px;margin-bottom:20px;box-shadow:0 5px 20px #00000008}
+h2{color:var(--navy);font-size:25px}h3{color:var(--blue)}
+.case{background:#eef4f7;border-left:5px solid var(--blue);padding:18px;border-radius:5px}
+button{background:var(--navy);color:white;border:0;padding:13px 22px;border-radius:7px;cursor:pointer;font-size:15px;margin-top:15px}
+button:hover{background:var(--blue)}
+.option{display:block;border:1px solid var(--line);border-radius:9px;padding:13px;margin:10px 0;cursor:pointer;font-family:Arial,sans-serif}
+.option:hover{background:#eef4f7}.option input{margin-right:10px}
+.feedback{display:none;padding:15px;margin-top:18px;border-radius:8px;font-family:Arial,sans-serif}
+.correct{display:block;background:#eaf5ee;color:var(--green)}
+.wrong{display:block;background:#fbeeed;color:var(--red)}
+.hidden{display:none}.score{font-family:Arial,sans-serif;font-weight:bold;color:var(--blue)}
+.progress{background:#ddd;height:8px;border-radius:10px;margin:15px 0}
+.bar{height:8px;background:var(--blue);width:0%;border-radius:10px;transition:width .3s}
+footer{text-align:center;padding:25px;color:#667;font:13px Arial,sans-serif}
+</style>
+</head>
+<body>
+<a href="../index.html" style="position:fixed;top:14px;left:14px;z-index:9999;background:#fff;color:#172b40;padding:8px 14px;border-radius:8px;text-decoration:none;font:700 13px system-ui,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.22);">&larr; Back to Course</a>
+<header>
+<small>INTERPRETATION OF STATUTES</small>
+<h1>THE REPEALED ACT MYSTERY</h1>
+<p>A statutory interpretation challenge</p>
+</header>
+<div class="container">
+<section class="panel" id="intro">
+<h2>Your Assignment: Solve the Legal Mystery</h2>
+<div class="case">
+<h3>THE CASE FILE</h3>
+<p>Arjun, a Hindu, marries Meera, a Christian, under the Special Marriage Act, 1954.</p>
+<p>A dispute subsequently arises concerning succession to property within Arjun's family.</p>
+<p>One relative argues:</p>
+<p><strong>"The Caste Disabilities Removal Act, 1850 has been repealed. Section 20 of the Special Marriage Act refers to that Act. Therefore, Section 20 has become meaningless and cannot operate anymore."</strong></p>
+<p>Meera's lawyer disagrees and relies on the Repealing and Amending (Second) Act, 2017.</p>
+</div>
+<h3>Your Mission</h3>
+<p>You are a junior legal researcher. Examine the statutory provisions, identify the relevant interpretative principles and advise the lawyer.</p>
+<p><strong>Four decisions. Ten marks each. One legal mystery.</strong></p>
+<button onclick="startGame()">OPEN THE CASE FILE</button>
+</section>
+<section class="panel hidden" id="game">
+<div class="score"><span id="round">Decision 1 of 4</span><span style="float:right" id="score">Score: 0 / 40</span></div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<h2 id="questionTitle"></h2><p id="question"></p>
+<div id="options"></div><div id="feedback" class="feedback"></div>
+<button id="submit" onclick="checkAnswer()">SUBMIT ANSWER</button>
+<button id="next" class="hidden" onclick="nextQuestion()">NEXT DECISION</button>
+</section>
+<section class="panel hidden" id="result">
+<h2>THE INVESTIGATION IS COMPLETE</h2>
+<h3>Your Score</h3><h1 id="finalScore"></h1><h3 id="grade"></h3><p id="resultText"></p>
+<hr><h2>The Model Legal Conclusion</h2>
+<div class="case">
+<p>The repeal of the Caste Disabilities Removal Act, 1850 does not automatically render Section 20 of the Special Marriage Act, 1954 inoperative.</p>
+<p>Section 4 of the Repealing and Amending (Second) Act, 2017 (Act 4 of 2018) provides that repeal shall not affect another enactment in which the repealed enactment has been applied, incorporated or referred to.</p>
+<p>Section 20 of the Special Marriage Act therefore continues to operate, subject to the other relevant provisions of that Act.</p>
+</div>
+<h3>The Interpretative Principle</h3>
+<p><strong>Repeal of a statute does not necessarily extinguish the operation of another statute which refers to it.</strong></p>
+<p>The repealing legislation must be examined alongside the referring legislation, particularly its savings provisions.</p>
+<h3>Relevant Statutory Provisions</h3>
+<ul>
+<li>Sections 19, 20, 21 and 21A, Special Marriage Act, 1954</li>
+<li>Sections 2 and 4, Repealing and Amending (Second) Act, 2017 (Act 4 of 2018)</li>
+</ul>
+<p><strong>Further reading:</strong> <a href="https://www.indiacode.nic.in/" target="_blank" rel="noopener">India Code — Official legislation</a></p>
+<button onclick="restart()">PLAY AGAIN</button>
+</section>
+</div>
+<footer>Interpretation of Statutes | Classroom Learning Challenge</footer>
+<script>
+const questions=[
+{title:"DECISION 1 — IDENTIFY THE REPEAL",question:"The Repealing and Amending (Second) Act, 2017 lists the Caste Disabilities Removal Act, 1850 for repeal. What exactly has been repealed?",options:["Both the 1850 Act and Section 20 of the Special Marriage Act.","Only the Caste Disabilities Removal Act, 1850. Section 20 SMA has not thereby been deleted.","Every provision in every other enactment referring to the 1850 Act."],answer:1,principle:"Identify the scope of the express repeal.",explanation:"The repealing legislation repeals the listed 1850 Act. It does not expressly repeal Section 20 of the Special Marriage Act. The scope of repeal must be determined from the actual text."},
+{title:"DECISION 2 — FIND THE SAVINGS CLAUSE",question:"The relative argues that Section 20 has become meaningless because the Act to which it refers no longer exists. Which provision directly addresses this argument?",options:["Section 4 of the Repealing and Amending (Second) Act, 2017.","Section 19 of the Special Marriage Act.","Article 14 of the Constitution."],answer:0,principle:"Express statutory savings.",explanation:"Section 4 protects another enactment in which the repealed enactment has been applied, incorporated or referred to. Section 20 SMA expressly refers to the 1850 Act."},
+{title:"DECISION 3 — READ THE STATUTE AS A WHOLE",question:"Can Meera's lawyer conclude that Section 20 alone settles every question concerning succession to property?",options:["Yes. Section 20 overrides every other succession provision.","No. Section 20 is subject to Section 19, and Sections 21 and 21A must also be examined.","Yes. The repeal of the 1850 Act has removed all succession provisions from the SMA."],answer:1,principle:"Harmonious construction.",explanation:"Section 20 expressly begins with the words 'Subject to the provisions of section 19'. Sections 21 and 21A also regulate succession. The repeal question does not determine the entire succession dispute."},
+{title:"DECISION 4 — DELIVER YOUR LEGAL OPINION",question:"Which conclusion is legally most defensible?",options:["Section 20 automatically became void upon repeal of the 1850 Act.","Section 20 continues to operate because Section 4 protects enactments referring to a repealed enactment, subject to the other provisions of the SMA.","Section 20 must be treated as a newly enacted provision reproducing the entire 1850 Act."],answer:1,principle:"Textual interpretation and the operation of a savings clause.",explanation:"The savings clause preserves the referring enactment from being affected by the repeal. It does not rewrite Section 20 or recreate the repealed statute in its entirety."}
+];
+let current=0,totalScore=0,answered=false;
+function startGame(){document.getElementById("intro").classList.add("hidden");document.getElementById("game").classList.remove("hidden");loadQuestion()}
+function loadQuestion(){
+ answered=false;const q=questions[current];
+ document.getElementById("round").innerText="Decision "+(current+1)+" of 4";
+ document.getElementById("score").innerText="Score: "+totalScore+" / 40";
+ document.getElementById("bar").style.width=(current/4*100)+"%";
+ document.getElementById("questionTitle").innerText=q.title;
+ document.getElementById("question").innerText=q.question;
+ const options=document.getElementById("options");options.innerHTML="";
+ q.options.forEach((option,index)=>{const label=document.createElement("label");label.className="option";const radio=document.createElement("input");radio.type="radio";radio.name="answer";radio.value=index;label.appendChild(radio);label.appendChild(document.createTextNode(option));options.appendChild(label)});
+ document.getElementById("feedback").className="feedback";
+ document.getElementById("feedback").innerHTML="";
+ document.getElementById("submit").classList.remove("hidden");
+ document.getElementById("next").classList.add("hidden");
+}
+function checkAnswer(){
+ if(answered)return;
+ const selected=document.querySelector('input[name="answer"]:checked');
+ if(!selected){alert("Please select an answer.");return}
+ answered=true;const q=questions[current];const correct=Number(selected.value)===q.answer;
+ if(correct)totalScore+=10;
+ document.querySelectorAll('input[name="answer"]').forEach(input=>input.disabled=true);
+ const feedback=document.getElementById("feedback");
+ feedback.className="feedback "+(correct?"correct":"wrong");
+ feedback.innerHTML="<strong>"+(correct?"CORRECT! +10 POINTS":"NOT QUITE!")+"</strong><br><br><strong>Interpretative principle:</strong> "+q.principle+"<br><br>"+q.explanation;
+ document.getElementById("score").innerText="Score: "+totalScore+" / 40";
+ document.getElementById("submit").classList.add("hidden");
+ document.getElementById("next").classList.remove("hidden");
+}
+function nextQuestion(){current++;if(current<questions.length)loadQuestion();else finishGame()}
+function finishGame(){
+ document.getElementById("game").classList.add("hidden");document.getElementById("result").classList.remove("hidden");document.getElementById("bar").style.width="100%";
+ document.getElementById("finalScore").innerText=totalScore+" / 40";
+ let grade,message;
+ if(totalScore===40){grade="EXCELLENT LEGAL REASONING";message="You correctly identified the repeal, located the savings clause and applied the connected provisions."}
+ else if(totalScore>=30){grade="GOOD ANALYTICAL WORK";message="You understand the central principle. Review the explanations for the decisions you missed."}
+ else{grade="MORE INVESTIGATION REQUIRED";message="Revisit the repealing legislation and the relevant provisions of the Special Marriage Act. Pay particular attention to the savings clause."}
+ document.getElementById("grade").innerText=grade;document.getElementById("resultText").innerText=message;
+}
+function restart(){current=0;totalScore=0;document.getElementById("result").classList.add("hidden");document.getElementById("game").classList.remove("hidden");loadQuestion()}
+</script>
+</body>
+</html>

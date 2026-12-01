@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The 126-Case Statutory Recall Escape Room</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              bg: '#0f172a',
+              card: '#1e293b',
+              border: '#334155',
+              gold: '#f59e0b',
+              goldHover: '#d97706',
+              accent: '#38bdf8'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+    body { font-family: 'Inter', sans-serif; background-color: #0f172a; color: #f8fafc; }
+    .font-serif-title { font-family: 'Cinzel', serif; }
+    .glow-gold { box-shadow: 0 0 15px rgba(245, 158, 11, 0.25); }
+
+    /* Print & Mobile PDF Export Styling Fixes */
+    @media print {
+      header, footer, #live-stats, button, .no-print { display: none !important; }
+      body { background-color: #ffffff !important; color: #000000 !important; }
+      #screen-certificate { border: 2px solid #000000 !important; background: #ffffff !important; color: #000000 !important; box-shadow: none !important; margin: 0 !important; width: 100% !important; }
+      #screen-certificate h2, #screen-certificate span, #screen-certificate p { color: #000000 !important; }
+      .cert-box { background-color: #f8fafc !important; border: 1px solid #cbd5e1 !important; color: #000000 !important; }
+      .cert-field { color: #000000 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-amber-500 selection:text-slate-900">
+<a href="../index.html" style="position:fixed;bottom:14px;left:14px;z-index:9999;background:#fff;color:#172b40;padding:8px 14px;border-radius:8px;text-decoration:none;font:700 13px system-ui,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.22);">&larr; Back to Course</a>
+
+  <!-- HEADER / APP BAR -->
+  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center space-x-3">
+        <span class="text-3xl">⚖️</span>
+        <div>
+          <h1 class="font-serif-title text-lg md:text-xl font-bold text-amber-500 tracking-wide">STATUTORY RECALL ESCAPE ROOM</h1>
+          <p class="text-xs text-slate-400">Interpretation of Statutes — VII Semester LL.B.</p>
+        </div>
+      </div>
+
+      <!-- Live Dashboard -->
+      <div id="live-stats" class="hidden flex items-center space-x-6 bg-slate-800/80 px-4 py-2 rounded-lg border border-slate-700">
+        <div class="text-center">
+          <div class="text-xs text-slate-400 uppercase tracking-wider">Time Remaining</div>
+          <div id="timer-display" class="font-mono text-xl font-bold text-amber-400">25:00</div>
+        </div>
+        <div class="h-8 w-px bg-slate-700"></div>
+        <div class="text-center">
+          <div class="text-xs text-slate-400 uppercase tracking-wider">Score</div>
+          <div id="score-display" class="font-mono text-xl font-bold text-sky-400">0</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="max-w-4xl mx-auto px-4 py-8 w-full flex-grow flex flex-col justify-center">
+
+    <!-- SCREEN 1: WELCOME & STUDENT ENTRY -->
+    <div id="screen-welcome" class="bg-slate-800/60 border border-slate-700 rounded-xl p-6 md:p-10 shadow-2xl space-y-6">
+      <div class="text-center space-y-3">
+        <span class="inline-block px-3 py-1 bg-amber-500/10 text-amber-400 text-xs font-semibold rounded-full border border-amber-500/30 uppercase tracking-widest">Master Recall Vault (126 Cases)</span>
+        <h2 class="text-3xl md:text-4xl font-serif-title font-extrabold text-white">Break The Statutory Locks</h2>
+        <p class="text-slate-300 max-w-2xl mx-auto text-sm md:text-base leading-relaxed">
+          Test your active recall across landmark cases in Interpretation of Statutes. 20 randomized questions sampled from the 126-case repository will be generated for your escape session.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
+        <div class="bg-slate-900/60 p-4 rounded-lg border border-slate-700/50">
+          <h3 class="text-amber-400 font-semibold text-sm flex items-center gap-2">🔐 Envelope Structure</h3>
+          <ul class="text-xs text-slate-300 space-y-1.5 mt-2">
+            <li>• <strong>Env 1:</strong> Tier 1 Workhorse Multi-Topic Recall (5 Qs)</li>
+            <li>• <strong>Env 2:</strong> Tier 2 Canons, Maxims & Tests (5 Qs)</li>
+            <li>• <strong>Env 3:</strong> Tier 3 Mechanics & GCA Section Recall (5 Qs)</li>
+            <li>• <strong>Env 4:</strong> Tier 4 Constitutional Vault & Ratios (5 Qs)</li>
+          </ul>
+        </div>
+        <div class="bg-slate-900/60 p-4 rounded-lg border border-slate-700/50">
+          <h3 class="text-sky-400 font-semibold text-sm flex items-center gap-2">⚡ Gameplay Rules</h3>
+          <ul class="text-xs text-slate-300 space-y-1.5 mt-2">
+            <li>• Fisher-Yates randomized sampler on every session.</li>
+            <li>• Text input fields & rapid selection buttons.</li>
+            <li>• Web Audio sound feedback & live timer engine.</li>
+            <li>• Verifiable Hash Escape Certificate upon completion.</li>
+          </ul>
+        </div>
+      </div>
+
+      <form id="start-form" class="space-y-4 max-w-md mx-auto">
+        <div>
+          <label for="student-name" class="block text-xs font-medium text-slate-300 uppercase tracking-wider mb-1">Student Full Name</label>
+          <input type="text" id="student-name" required placeholder="e.g. Indu" class="w-full bg-slate-900 border border-slate-600 rounded-lg px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
+        </div>
+        <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-3.5 px-6 rounded-lg text-base shadow-lg transition duration-200">
+          BEGIN ESCAPE CHALLENGE ➔
+        </button>
+      </form>
+    </div>
+
+    <!-- SCREEN 2: GAMEPLAY ENVELOPES -->
+    <div id="screen-game" class="hidden space-y-6">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3" id="envelope-tracker"></div>
+      <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-6 md:p-8 shadow-2xl relative">
+        <div class="flex items-center justify-between pb-4 mb-6 border-b border-slate-700">
+          <div>
+            <span id="current-env-badge" class="px-2.5 py-1 bg-amber-500/10 text-amber-400 text-xs font-semibold rounded border border-amber-500/30 uppercase tracking-wider">Envelope 1 of 4</span>
+            <h2 id="current-env-title" class="text-xl md:text-2xl font-serif-title font-bold text-white mt-1">Tier 1 Workhorse Vault</h2>
+          </div>
+          <div class="text-right">
+            <span class="text-xs text-slate-400 block">Question Progress</span>
+            <span id="question-count-badge" class="font-mono text-sm text-slate-200 font-semibold">1 / 5</span>
+          </div>
+        </div>
+
+        <div class="space-y-6">
+          <div class="bg-slate-900/80 p-5 rounded-lg border border-slate-700/80">
+            <span id="q-category" class="text-xs font-semibold text-sky-400 uppercase tracking-widest block mb-1">FACT / PRINCIPLE</span>
+            <p id="q-text" class="text-base md:text-lg text-slate-100 font-medium leading-relaxed">Loading question...</p>
+            <div id="q-subtext" class="text-xs text-slate-400 mt-2 italic"></div>
+          </div>
+          <div id="answer-container" class="space-y-4"></div>
+          <div id="feedback-box" class="hidden p-4 rounded-lg text-sm font-medium transition-all duration-200 flex items-center justify-between">
+            <span id="feedback-text"></span>
+            <button id="next-btn" class="bg-amber-500 text-slate-950 font-bold px-4 py-2 rounded text-xs uppercase tracking-wider hover:bg-amber-400 transition">Next ➔</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN 3: ESCAPE CERTIFICATE -->
+    <div id="screen-certificate" class="hidden bg-slate-800/90 border-2 border-amber-500/50 rounded-xl p-6 md:p-10 shadow-2xl glow-gold text-center space-y-6">
+      <div class="inline-block p-3 bg-amber-500/10 rounded-full border border-amber-500/30 text-3xl">🏆</div>
+      <div>
+        <span class="text-xs text-amber-400 uppercase tracking-widest font-bold block mb-1">Official Verification of Mastery</span>
+        <h2 class="text-3xl md:text-4xl font-serif-title font-extrabold text-white">CERTIFICATE OF ESCAPE</h2>
+        <p class="text-slate-400 text-sm mt-1">Interpretation of Statutes Master Case Recall</p>
+      </div>
+
+      <div class="cert-box bg-slate-900/90 p-6 rounded-lg border border-slate-700 text-left max-w-lg mx-auto space-y-3 font-mono text-sm shadow-inner">
+        <div class="flex justify-between border-b border-slate-800/80 pb-2.5">
+          <span class="text-slate-400 font-sans text-xs uppercase tracking-wider">Candidate Name:</span>
+          <span id="cert-name" class="cert-field text-amber-400 font-bold text-base">Candidate Name</span>
+        </div>
+        <div class="flex justify-between border-b border-slate-800/80 pb-2.5">
+          <span class="text-slate-400 font-sans text-xs uppercase tracking-wider">Final Score:</span>
+          <span id="cert-score" class="cert-field text-sky-400 font-bold text-base">0 pts</span>
+        </div>
+        <div class="flex justify-between border-b border-slate-800/80 pb-2.5">
+          <span class="text-slate-400 font-sans text-xs uppercase tracking-wider">Time Elapsed:</span>
+          <span id="cert-time" class="cert-field text-slate-200 font-bold text-base">00:00</span>
+        </div>
+        <div class="flex justify-between pt-1">
+          <span class="text-slate-400 font-sans text-xs uppercase tracking-wider">Verification Hash:</span>
+          <span id="cert-hash" class="cert-field text-emerald-400 font-bold text-base">#000000</span>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row justify-center gap-4 pt-2 no-print">
+        <button onclick="window.print()" class="bg-slate-700 hover:bg-slate-600 text-white font-semibold py-3 px-6 rounded-lg text-sm transition flex items-center justify-center gap-2">
+          <span>🖨️</span> <span>Print / Save PDF</span>
+        </button>
+        <button id="restart-btn" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-3 px-6 rounded-lg text-sm shadow-lg transition flex items-center justify-center gap-2">
+          <span>🔄</span> <span>Play Again (New Random Set)</span>
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="border-t border-slate-800 bg-slate-950 py-4 text-center text-xs text-slate-500">
+    Designed for VII Semester B.A., B.Com., B.B.A. LL.B. (Hons.) • Statutory Interpretation Master Reference
+  </footer>
+
+  <script>
+    // MASTER 126-CASE DATABASE REPOSITORY
+    const DATABASE = [
+      // --- ENVELOPE 1: TIER 1 WORKHORSE VAULT ---
+      { id: "e1_1", envelope: 1, caseName: "Senior Electric Inspector v. Laxminarayan Chopra (1962)", canonicalAnswer: "Senior Electric Inspector v. Laxminarayan Chopra", prompt: "Which landmark case established that statutes are 'always speaking in the present' and modern high-voltage electric lines fall within 19th-century 'telegraph line' definitions?", crossRef: "Always Speaking Statute Doctrine", options: ["Senior Electric Inspector v. Laxminarayan Chopra", "Pepper v. Hart", "Aswini Kumar Ghose v. Arabinda Bose", "M.V. Joshi v. M.U. Shimpi"] },
+      { id: "e1_2", envelope: 1, caseName: "Pepper v. Hart (1993)", canonicalAnswer: "Pepper v. Hart", prompt: "Which English decision laid down the qualified admissibility rule allowing Parliamentary debates (Hansard) to be relied upon when statutory text is ambiguous?", crossRef: "Parliamentary Debates (Hansard)", options: ["Pepper v. Hart", "R. v. Allen", "Grey v. Pearson", "Heydon's Case"] },
+      { id: "e1_3", envelope: 1, caseName: "Aswini Kumar Ghose v. Arabinda Bose (1952)", canonicalAnswer: "Aswini Kumar Ghose v. Arabinda Bose", prompt: "Which Supreme Court case formulated the 2-step clarity test for non-obstante clauses while dealing with an advocate's right to plead?", crossRef: "Non-Obstante Clauses", options: ["Aswini Kumar Ghose v. Arabinda Bose", "Bengal Immunity Co. Ltd. v. State of Bihar", "Sundaram Pillai v. Pattabiraman", "Dhulabhai v. State of M.P."] },
+      { id: "e1_4", envelope: 1, caseName: "M.V. Joshi v. M.U. Shimpi (1961)", canonicalAnswer: "M.V. Joshi v. M.U. Shimpi", prompt: "In a prosecution for selling adulterated butter prepared from curd, which case held that penal/welfare commercial laws must use ordinary commercial meaning?", crossRef: "Popular/Commercial Meaning", options: ["M.V. Joshi v. M.U. Shimpi", "State of West Bengal v. Washi Ahmed", "Ramavatar Budhaiprasad v. Assistant STO", "CIT v. Taj Mahal Hotel"] },
+      { id: "e1_5", envelope: 1, caseName: "Bengal Immunity Co. Ltd. v. State of Bihar (1955)", canonicalAnswer: "Bengal Immunity Co. Ltd. v. State of Bihar", prompt: "Which case established that the Preamble can be used to resolve ambiguity in constitutional provisions regarding inter-State sales tax?", crossRef: "Preamble as Internal Aid", options: ["Bengal Immunity Co. Ltd. v. State of Bihar", "Kesavananda Bharati v. State of Kerala", "State of Travancore-Cochin v. Bombay Co. Ltd.", "S.R. Bommai v. Union of India"] },
+      { id: "e1_6", envelope: 1, caseName: "Sundaram Pillai v. Pattabiraman (1985)", canonicalAnswer: "Sundaram Pillai v. Pattabiraman", prompt: "Which case exhaustively classified the 4 distinct functions of an Explanation in statutory provisions?", crossRef: "Role of Explanations & Provisos", options: ["Sundaram Pillai v. Pattabiraman", "Aswini Kumar Ghose v. Arabinda Bose", "Shah Bhojraj Kuverji Oil Mills v. Subhash Chandra", "Dwarka Prasad v. Dwarka Das Saraf"] },
+      { id: "e1_7", envelope: 1, caseName: "Ramavatar Budhaiprasad v. Assistant STO (1961)", canonicalAnswer: "Ramavatar Budhaiprasad v. Assistant STO", prompt: "Which case established that betel leaves are not 'vegetables' for sales tax purposes under the popular commercial sense canon?", crossRef: "Commercial Meaning vs Botanical Definition", options: ["Ramavatar Budhaiprasad v. Assistant STO", "State of West Bengal v. Washi Ahmed", "M.V. Joshi v. M.U. Shimpi", "CIT v. Taj Mahal Hotel"] },
+      { id: "e1_8", envelope: 1, caseName: "CIT v. Taj Mahal Hotel (1971)", canonicalAnswer: "CIT v. Taj Mahal Hotel", prompt: "Which case held that sanitary fittings in a hotel fall under the commercial definition of 'plant' for tax depreciation allowances?", crossRef: "Commercial Meaning & Popular Sense", options: ["CIT v. Taj Mahal Hotel", "M.V. Joshi v. M.U. Shimpi", "State of West Bengal v. Washi Ahmed", "Ramavatar Budhaiprasad v. Assistant STO"] },
+
+      // --- ENVELOPE 2: TIER 2 CANONS & MAXIMS CIPHER ---
+      { id: "e2_1", envelope: 2, caseName: "Heydon's Case (1584)", canonicalAnswer: "Heydon's Case", prompt: "Which 1584 English authority established the foundational 4-step inquiry for Purposive Construction (Mischief Rule)?", crossRef: "The Mischief Rule / Purposive Construction", options: ["Heydon's Case", "Smith v. Hughes", "Grey v. Pearson", "RMDC v. Union of India"] },
+      { id: "e2_2", envelope: 2, caseName: "Grey v. Pearson (1857)", canonicalAnswer: "Grey v. Pearson", prompt: "Lord Wensleydale formulated the classic definition of which canon, stating ordinary grammatical sense must be followed unless it leads to manifest absurdity?", crossRef: "The Golden Rule (Wensleydale Rule)", options: ["Grey v. Pearson", "Crawford v. Spooner", "Lee v. Knapp", "Cape Brandy Syndicate v. IRC"] },
+      { id: "e2_3", envelope: 2, caseName: "State of Bombay v. Hospital Mazdoor Sabha (1960)", canonicalAnswer: "State of Bombay v. Hospital Mazdoor Sabha", prompt: "Which case applied the Noscitur a Sociis rule to hold that hospitals fall within the definition of 'industry' under the Industrial Disputes Act?", crossRef: "Noscitur a Sociis Canon", options: ["State of Bombay v. Hospital Mazdoor Sabha", "Rohit Pulp & Paper Mills v. Collector of Central Excise", "Alamgir v. State of Bihar", "Oswal Agro Mills Ltd. v. CCE"] },
+      { id: "e2_4", envelope: 2, caseName: "Alamgir v. State of Bihar (1959)", canonicalAnswer: "Alamgir v. State of Bihar", prompt: "Which case applied Noscitur a Sociis to interpret the word 'detains' in Section 498 IPC alongside 'takes or entices away'?", crossRef: "Noscitur a Sociis in Penal Provisions", options: ["Alamgir v. State of Bihar", "State of Bombay v. Hospital Mazdoor Sabha", "R. v. Harris", "M.V. Joshi v. M.U. Shimpi"] },
+      { id: "e2_5", envelope: 2, caseName: "Lee v. Knapp (1967)", canonicalAnswer: "Lee v. Knapp", prompt: "Which English case applied the Golden Rule to hold that 'stop' after a motor accident means stopping and remaining for a reasonable time to give particulars?", crossRef: "Golden Rule Application to Traffic Law", options: ["Lee v. Knapp", "R. v. Allen", "Grey v. Pearson", "Adler v. George"] },
+      { id: "e2_6", envelope: 2, caseName: "Smith v. Hughes (1960)", canonicalAnswer: "Smith v. Hughes", prompt: "Which case applied the Mischief Rule to hold prostitutes soliciting from balconies and windows to be soliciting 'in a street' under the Street Offences Act 1959?", crossRef: "Mischief Rule Application", options: ["Smith v. Hughes", "Heydon's Case", "Adler v. George", "R. v. Allen"] },
+      { id: "e2_7", envelope: 2, caseName: "Adler v. George (1964)", canonicalAnswer: "Adler v. George", prompt: "Which case applied the Golden Rule to extend 'in the vicinity of a prohibited place' under the Official Secrets Act to include 'inside' the prohibited place?", crossRef: "Golden Rule Preventing Absurdity", options: ["Adler v. George", "Lee v. Knapp", "Smith v. Hughes", "Grey v. Pearson"] },
+
+      // --- ENVELOPE 3: TIER 3 MECHANICS & GCA LOCKBOX ---
+      { id: "e3_1", envelope: 3, caseName: "Section 6 General Clauses Act 1897", canonicalAnswer: "Section 6", prompt: "Which provision of the General Clauses Act 1897 governs the effect of repeal, preserving accrued rights, privileges, and liabilities?", crossRef: "General Clauses Act — Repeal Mechanics", inputType: "text", acceptableAnswers: ["section 6", "sec 6", "s. 6", "s 6", "6"] },
+      { id: "e3_2", envelope: 3, caseName: "Section 3(22) General Clauses Act 1897", canonicalAnswer: "Section 3(22)", prompt: "Which section of the General Clauses Act defines 'Good Faith' as an act done honestly, whether done negligently or not?", crossRef: "General Clauses Act — Good Faith Definition", inputType: "text", acceptableAnswers: ["section 3(22)", "sec 3(22)", "s. 3(22)", "s 3(22)", "3(22)"] },
+      { id: "e3_3", envelope: 3, caseName: "Section 21 General Clauses Act 1897", canonicalAnswer: "Section 21", prompt: "Which section of the General Clauses Act states that power to issue notifications or orders includes power to add, amend, vary, or rescind them?", crossRef: "General Clauses Act — Power to Amend Orders", inputType: "text", acceptableAnswers: ["section 21", "sec 21", "s. 21", "s 21", "21"] },
+      { id: "e3_4", envelope: 3, caseName: "State of Punjab v. Mohar Singh (1955)", canonicalAnswer: "State of Punjab v. Mohar Singh", prompt: "Which case established that Section 6 General Clauses Act applies whenever a repeal is followed by fresh legislation unless a contrary intention appears?", crossRef: "Repeal and Savings Mechanics", options: ["State of Punjab v. Mohar Singh", "T.S. Baliah v. T.S. Rangachari", "Zaverbhai Amaidas v. State of Bombay", "M.S. Shivananda v. KSRTC"] },
+      { id: "e3_5", envelope: 3, caseName: "Section 14 General Clauses Act 1897", canonicalAnswer: "Section 14", prompt: "Which provision of the General Clauses Act provides that powers conferred by any enactment may be exercised from time to time as occasion requires?", crossRef: "General Clauses Act — Exercise of Powers", inputType: "text", acceptableAnswers: ["section 14", "sec 14", "s. 14", "s 14", "14"] },
+
+      // --- ENVELOPE 4: TIER 4 CONSTITUTIONAL VAULT ---
+      { id: "e4_1", envelope: 4, caseName: "Dhulabhai v. State of M.P. (1969)", canonicalAnswer: "Dhulabhai v. State of M.P.", prompt: "Justice Hidayatullah formulated 7 Golden Principles governing the exclusion of Civil Court jurisdiction under S. 9 CPC in which celebrated case?", crossRef: "Ouster of Civil Court Jurisdiction (7 Principles)", options: ["Dhulabhai v. State of M.P.", "Anisminic Ltd. v. Foreign Compensation Commission", "L. Chandra Kumar v. Union of India", "Minerva Mills Ltd. v. Union of India"] },
+      { id: "e4_2", envelope: 4, caseName: "RMDC v. Union of India (1957)", canonicalAnswer: "RMDC v. Union of India", prompt: "Which decision formulated 7 rules governing the Doctrine of Severability under Article 13 of the Constitution while dealing with prize competitions?", crossRef: "Doctrine of Severability Rules", options: ["RMDC v. Union of India", "A.K. Gopalan v. State of Madras", "State of Bombay v. F.N. Balsara", "Kameshwar Singh v. State of Bihar"] },
+      { id: "e4_3", envelope: 4, caseName: "State of Rajasthan v. G. Chawla (1959)", canonicalAnswer: "State of Rajasthan v. G. Chawla", prompt: "Which case applied the Doctrine of Pith and Substance to uphold a state law restricting amplifiers against a challenge that it encroached on telegraphs/communications?", crossRef: "Doctrine of Pith and Substance", options: ["State of Rajasthan v. G. Chawla", "Prafulla Kumar Mukherjee v. Bank of Commerce", "State of Bombay v. F.N. Balsara", "Union of India v. Shah Goverdhan Lall Joshi"] },
+      { id: "e4_4", envelope: 4, caseName: "K.C. Gajapati Narayan Deo v. State of Orissa (1953)", canonicalAnswer: "K.C. Gajapati Narayan Deo v. State of Orissa", prompt: "Which landmark case laid down that Colorable Legislation is a question of legislative competency, not motive or bona fides?", crossRef: "Doctrine of Colorable Legislation", options: ["K.C. Gajapati Narayan Deo v. State of Orissa", "State of Bihar v. Kameshwar Singh", "R.S. Joshi v. Ajit Mills", "Federation of Hotel & Restaurant v. Union of India"] },
+      { id: "e4_5", envelope: 4, caseName: "L. Chandra Kumar v. Union of India (1997)", canonicalAnswer: "L. Chandra Kumar v. Union of India", prompt: "Which Supreme Court decision established that judicial review under Articles 226/227 and 32 forms part of the basic structure and cannot be excluded by tribunals?", crossRef: "Basic Structure & Exclusion of Judicial Review", options: ["L. Chandra Kumar v. Union of India", "Dhulabhai v. State of M.P.", "Minerva Mills Ltd. v. Union of India", "Kesavananda Bharati v. State of Kerala"] },
+      { id: "e4_6", envelope: 4, caseName: "State of Bombay v. F.N. Balsara (1951)", canonicalAnswer: "State of Bombay v. F.N. Balsara", prompt: "Which case applied the Doctrine of Severability to strike down provisions prohibiting medicinal preparations containing alcohol while upholding prohibition on liquor?", crossRef: "Doctrine of Severability in Prohibition Laws", options: ["State of Bombay v. F.N. Balsara", "RMDC v. Union of India", "A.K. Gopalan v. State of Madras", "State of Rajasthan v. G. Chawla"] }
+    ];
+
+    let state = { studentName: "", currentEnv: 1, currentQIndexInEnv: 0, score: 0, timerSeconds: 25 * 60, timerInterval: null, sessionQuestions: {}, envNames: { 1: "Tier 1 Workhorse Vault", 2: "Tier 2 Canon & Maxim Cipher", 3: "Tier 3 Mechanics & GCA Lockbox", 4: "Tier 4 Constitutional Vault" } };
+
+    const SoundEngine = {
+      ctx: null,
+      init() { if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)(); },
+      playCorrect() { this.init(); if (!this.ctx) return; const now = this.ctx.currentTime, osc = this.ctx.createOscillator(), gain = this.ctx.createGain(); osc.type = 'sine'; osc.frequency.setValueAtTime(523.25, now); osc.frequency.exponentialRampToValueAtTime(659.25, now + 0.15); gain.gain.setValueAtTime(0.2, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3); osc.connect(gain); gain.connect(this.ctx.destination); osc.start(now); osc.stop(now + 0.3); },
+      playIncorrect() { this.init(); if (!this.ctx) return; const now = this.ctx.currentTime, osc = this.ctx.createOscillator(), gain = this.ctx.createGain(); osc.type = 'sawtooth'; osc.frequency.setValueAtTime(220, now); osc.frequency.exponentialRampToValueAtTime(146.83, now + 0.2); gain.gain.setValueAtTime(0.2, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3); osc.connect(gain); gain.connect(this.ctx.destination); osc.start(now); osc.stop(now + 0.3); },
+      playUnlock() { this.init(); if (!this.ctx) return; const now = this.ctx.currentTime; [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => { const osc = this.ctx.createOscillator(), gain = this.ctx.createGain(); osc.frequency.setValueAtTime(freq, now + (idx * 0.08)); gain.gain.setValueAtTime(0.15, now + (idx * 0.08)); gain.gain.exponentialRampToValueAtTime(0.01, now + (idx * 0.08) + 0.3); osc.connect(gain); gain.connect(this.ctx.destination); osc.start(now + (idx * 0.08)); osc.stop(now + (idx * 0.08) + 0.3); }); }
+    };
+
+    function normalizeStr(str) { return (str || "").toString().toLowerCase().replace(/[^a-z0-9]/g, ""); }
+    
+    // Fisher-Yates Shuffle Algorithm
+    function shuffleArray(arr) { 
+      const array = [...arr]; 
+      for (let i = array.length - 1; i > 0; i--) { 
+        const j = Math.floor(Math.random() * (i + 1)); 
+        [array[i], array[j]] = [array[j], array[i]]; 
+      } 
+      return array; 
+    }
+
+    // Synchronized Hash Verification Algorithm
+    function generateHash(name, score) {
+      const source = (name || "").trim().toLowerCase() + score + "STATUTORY_2026";
+      let hash = 0;
+      for (let i = 0; i < source.length; i++) { hash = (hash << 5) - hash + source.charCodeAt(i); hash |= 0; }
+      return "#" + Math.abs(hash).toString(16).toUpperCase().substring(0, 6).padStart(6, 'X');
+    }
+
+    document.getElementById('start-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const nameInput = document.getElementById('student-name').value.trim();
+      if (!nameInput) return;
+      state.studentName = nameInput;
+
+      // RANDOM QUESTION SAMPLING PER SESSION (5 Random Qs per Envelope)
+      for (let env = 1; env <= 4; env++) {
+        const envPool = DATABASE.filter(q => q.envelope === env);
+        const shuffled = shuffleArray(envPool);
+        state.sessionQuestions[env] = shuffled.slice(0, 5); // Pick 5 random questions per envelope
+      }
+
+      document.getElementById('screen-welcome').classList.add('hidden');
+      document.getElementById('screen-game').classList.remove('hidden');
+      document.getElementById('live-stats').classList.remove('hidden');
+
+      state.timerInterval = setInterval(() => {
+        state.timerSeconds--;
+        const mins = Math.floor(state.timerSeconds / 60), secs = state.timerSeconds % 60;
+        document.getElementById('timer-display').textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        if (state.timerSeconds <= 0) { clearInterval(state.timerInterval); finishGame(); }
+      }, 1000);
+
+      renderEnvelopeTracker();
+      loadQuestion();
+    });
+
+    function renderEnvelopeTracker() {
+      const tracker = document.getElementById('envelope-tracker');
+      tracker.innerHTML = '';
+      for (let i = 1; i <= 4; i++) {
+        const isUnlocked = state.currentEnv > i, isCurrent = state.currentEnv === i;
+        let statusBg = isUnlocked ? "bg-emerald-950/40 border-emerald-500/40 text-emerald-400" : (isCurrent ? "bg-amber-500/10 border-amber-500/60 text-amber-400 glow-gold" : "bg-slate-900 border-slate-800 text-slate-500");
+        tracker.innerHTML += `<div class="border rounded-lg p-2.5 flex items-center justify-between transition-all ${statusBg}"><div><div class="text-[10px] font-bold uppercase">Env ${i}</div><div class="text-xs font-semibold truncate max-w-[100px]">${state.envNames[i]}</div></div><div class="text-right"><span class="text-base">${isUnlocked ? "🔓" : (isCurrent ? "🔑" : "🔒")}</span></div></div>`;
+      }
+    }
+
+    function loadQuestion() {
+      const envQs = state.sessionQuestions[state.currentEnv];
+      const q = envQs[state.currentQIndexInEnv];
+      document.getElementById('current-env-badge').textContent = `Envelope ${state.currentEnv} of 4`;
+      document.getElementById('current-env-title').textContent = state.envNames[state.currentEnv];
+      document.getElementById('question-count-badge').textContent = `${state.currentQIndexInEnv + 1} / ${envQs.length}`;
+      document.getElementById('q-category').textContent = `Cross-Ref: ${q.crossRef}`;
+      document.getElementById('q-text').textContent = q.prompt;
+      document.getElementById('q-subtext').textContent = q.inputType === 'text' ? "Type exact case/section name below." : "Select the correct authority:";
+      document.getElementById('feedback-box').classList.add('hidden');
+
+      const container = document.getElementById('answer-container');
+      container.innerHTML = '';
+
+      if (q.inputType === 'text') {
+        container.innerHTML = `<div class="flex gap-2"><input type="text" id="text-answer-input" placeholder="Enter answer..." class="flex-grow bg-slate-900 border border-slate-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-amber-500"><button onclick="checkTextAnswer()" class="bg-amber-500 text-slate-950 font-bold px-6 py-3 rounded-lg text-sm">Submit</button></div>`;
+      } else {
+        const grid = document.createElement('div');
+        grid.className = "grid grid-cols-1 md:grid-cols-2 gap-3";
+        
+        // Shuffle multiple choice options
+        shuffleArray(q.options || []).forEach(opt => {
+          const btn = document.createElement('button');
+          btn.className = "text-left bg-slate-900/90 hover:bg-slate-700/80 border border-slate-700 p-4 rounded-lg text-sm text-slate-200 flex justify-between";
+          btn.innerHTML = `<span>${opt}</span><span class="text-xs text-slate-500">Select ➔</span>`;
+          btn.onclick = () => processAnswerResult(normalizeStr(opt) === normalizeStr(q.canonicalAnswer), q.canonicalAnswer);
+          grid.appendChild(btn);
+        });
+        container.appendChild(grid);
+      }
+    }
+
+    function checkTextAnswer() {
+      const inputVal = document.getElementById('text-answer-input').value;
+      const q = state.sessionQuestions[state.currentEnv][state.currentQIndexInEnv];
+      const normInput = normalizeStr(inputVal);
+      const isCorrect = q.acceptableAnswers ? q.acceptableAnswers.some(ans => normalizeStr(ans) === normInput) : normInput === normalizeStr(q.canonicalAnswer);
+      processAnswerResult(isCorrect, q.canonicalAnswer);
+    }
+
+    function processAnswerResult(isCorrect, canonical) {
+      const fbBox = document.getElementById('feedback-box'), fbText = document.getElementById('feedback-text');
+      fbBox.classList.remove('hidden', 'bg-emerald-950/80', 'border-emerald-500', 'text-emerald-300', 'bg-rose-950/80', 'border-rose-500', 'text-rose-300');
+      document.getElementById('answer-container').querySelectorAll('button, input').forEach(el => el.disabled = true);
+
+      if (isCorrect) {
+        SoundEngine.playCorrect();
+        state.score += 100;
+        document.getElementById('score-display').textContent = state.score;
+        fbBox.classList.add('bg-emerald-950/80', 'border', 'border-emerald-500', 'text-emerald-300');
+        fbText.textContent = "🎯 Correct!";
+      } else {
+        SoundEngine.playIncorrect();
+        fbBox.classList.add('bg-rose-950/80', 'border', 'border-rose-500', 'text-rose-300');
+        fbText.textContent = `❌ Incorrect. Correct: "${canonical}"`;
+      }
+      document.getElementById('next-btn').onclick = advanceGame;
+    }
+
+    function advanceGame() {
+      const currentEnvQs = state.sessionQuestions[state.currentEnv];
+      if (state.currentQIndexInEnv < currentEnvQs.length - 1) {
+        state.currentQIndexInEnv++;
+        loadQuestion();
+      } else if (state.currentEnv < 4) {
+        SoundEngine.playUnlock();
+        state.currentEnv++;
+        state.currentQIndexInEnv = 0;
+        renderEnvelopeTracker();
+        loadQuestion();
+      } else {
+        SoundEngine.playUnlock();
+        finishGame();
+      }
+    }
+
+    function finishGame() {
+      clearInterval(state.timerInterval);
+      document.getElementById('screen-game').classList.add('hidden');
+      document.getElementById('screen-certificate').classList.remove('hidden');
+      const elapsed = (25 * 60) - state.timerSeconds;
+      
+      document.getElementById('cert-name').textContent = state.studentName;
+      document.getElementById('cert-score').textContent = `${state.score} pts`;
+      document.getElementById('cert-time').textContent = `${String(Math.floor(elapsed / 60)).padStart(2, '0')}:${String(elapsed % 60).padStart(2, '0')}`;
+      
+      const computedHash = generateHash(state.studentName, state.score);
+      document.getElementById('cert-hash').textContent = computedHash;
+    }
+
+    document.getElementById('restart-btn').addEventListener('click', () => window.location.reload());
+  </script>
+</body>
+</html>

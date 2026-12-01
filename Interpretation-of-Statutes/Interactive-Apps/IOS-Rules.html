@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adversarial Courtroom: Legal Duels</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        pixel: ['"Press Start 2P"', 'monospace'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        court: {
+                            bg: '#120c1f',
+                            panel: '#1e1633',
+                            accent: '#ff0055',
+                            gold: '#ffcc00',
+                            blue: '#00ccff',
+                            prosecutor: '#ef4444',
+                            defense: '#3b82f6',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(0,0,0,0.3); }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #ffcc00; border-radius: 3px; }
+        
+        @keyframes slam {
+            0% { transform: scale(3) rotate(-10deg); opacity: 0; }
+            60% { transform: scale(1) rotate(0deg); opacity: 1; }
+            80% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        .animate-slam { animation: slam 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+
+        @keyframes shake {
+            0%, 100% { transform: translate(0, 0); }
+            20%, 60% { transform: translate(-8px, 4px); }
+            40%, 80% { transform: translate(8px, -4px); }
+        }
+        .animate-shake { animation: shake 0.35s ease-in-out; }
+    </style>
+</head>
+<body class="bg-court-bg text-slate-100 font-sans min-h-screen flex flex-col justify-between selection:bg-court-gold selection:text-black">
+
+    <!-- TOP HEADER -->
+    <header class="bg-court-panel border-b-2 border-court-gold/40 px-4 py-3 flex justify-between items-center z-20">
+        <div class="flex items-center gap-3">
+            <i class="fa-solid fa-gavel text-court-gold text-2xl"></i>
+            <div>
+                <h1 class="font-pixel text-xs md:text-sm text-court-gold tracking-widest uppercase">ADVERSARIAL COURT DUELS</h1>
+                <p class="text-[10px] text-slate-400 font-bold">No Clues. Pure Strategy.</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+         <a href="../index.html" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-court-gold border border-court-gold/40 rounded text-xs font-bold transition flex items-center gap-1.5">
+             <i class="fa-solid fa-arrow-left"></i> Course
+         </a>
+         <button onclick="showCaseSelection()" class="px-3 py-1.5 bg-rose-900/80 hover:bg-rose-800 text-rose-200 border border-rose-500/50 rounded text-xs font-bold transition flex items-center gap-1.5">
+             <i class="fa-solid fa-folder-open"></i> Cases
+         </button>
+     </div>
+    </header>
+
+    <!-- MAIN ARENA -->
+    <main class="flex-1 max-w-5xl w-full mx-auto p-3 md:p-5 flex flex-col gap-4">
+
+        <!-- SCREEN 1: CASE SELECTION -->
+        <section id="screen-cases" class="flex-1 flex flex-col gap-4">
+            <div class="text-center py-2">
+                <h2 class="font-pixel text-sm md:text-base text-court-gold mb-1">SELECT A LEGAL CASE</h2>
+                <p class="text-xs text-slate-400">Choose your conflict. Argue without hints or assistance.</p>
+            </div>
+
+            <div id="cases-list" class="grid grid-cols-1 md:grid-cols-2 gap-4 flex-1">
+                <!-- Dynamic Cases injected here -->
+            </div>
+        </section>
+
+        <!-- SCREEN 2: DOCKET / ROLE SELECTION -->
+        <section id="screen-role" class="hidden flex-1 flex flex-col justify-center items-center gap-6 max-w-xl mx-auto w-full">
+            <div class="bg-court-panel border-2 border-court-gold p-5 rounded-lg w-full text-center shadow-2xl flex flex-col gap-4">
+                <span id="role-case-badge" class="font-pixel text-[10px] text-court-gold bg-black/50 py-1 px-3 rounded w-fit mx-auto border border-court-gold/30">CASE #1</span>
+                <h2 id="role-case-title" class="font-pixel text-sm text-white">CASE TITLE</h2>
+                <p id="role-case-facts" class="text-xs text-slate-300 font-medium leading-relaxed bg-black/40 p-3 rounded text-left border border-slate-800">Case facts here...</p>
+                
+                <div class="flex flex-col gap-2 mt-2">
+                    <span class="font-pixel text-[10px] text-slate-400 uppercase">CHOOSE YOUR SIDE</span>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="selectRole('Prosecution')" class="p-4 bg-red-950/80 hover:bg-red-900 border-2 border-red-500 rounded-lg flex flex-col items-center gap-2 transition transform hover:scale-105 group">
+                            <i class="fa-solid fa-gavel text-2xl text-red-400 group-hover:text-white"></i>
+                            <span class="font-pixel text-xs text-red-300">PROSECUTION</span>
+                            <span class="text-[10px] text-slate-400">Enforce Strict Law</span>
+                        </button>
+                        <button onclick="selectRole('Defense')" class="p-4 bg-blue-950/80 hover:bg-blue-900 border-2 border-blue-500 rounded-lg flex flex-col items-center gap-2 transition transform hover:scale-105 group">
+                            <i class="fa-solid fa-shield-halved text-2xl text-blue-400 group-hover:text-white"></i>
+                            <span class="font-pixel text-xs text-blue-300">DEFENSE</span>
+                            <span class="text-[10px] text-slate-400">Argue Equity / Purpose</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SCREEN 3: ACTIVE COURT BATTLE -->
+        <section id="screen-battle" class="hidden flex-1 flex flex-col gap-3">
+            
+            <!-- JUDGE FAVOR METER BAR -->
+            <div class="bg-court-panel border border-court-gold/40 p-3 rounded-lg flex flex-col gap-1.5 shadow-xl">
+                <div class="flex justify-between items-center text-xs font-bold">
+                    <span id="player-meter-label" class="text-blue-400 flex items-center gap-1">
+                        <i class="fa-solid fa-user-tie"></i> YOU: <span id="player-score-num">50</span>%
+                    </span>
+                    <span class="font-pixel text-[10px] text-court-gold uppercase">JUDGE'S BENCH FAVOR</span>
+                    <span id="ai-meter-label" class="text-red-400 flex items-center gap-1">
+                        AI OPPONENT: <span id="ai-score-num">50</span>% <i class="fa-solid fa-robot"></i>
+                    </span>
+                </div>
+                <div class="w-full bg-slate-900 h-5 rounded-full overflow-hidden flex border border-slate-700 p-0.5">
+                    <div id="bar-player" class="bg-blue-500 h-full transition-all duration-500 rounded-l-full" style="width: 50%"></div>
+                    <div id="bar-ai" class="bg-red-500 h-full transition-all duration-500 rounded-r-full" style="width: 50%"></div>
+                </div>
+            </div>
+
+            <!-- VISUAL COURT STAGE -->
+            <div id="court-stage" class="relative bg-gradient-to-b from-slate-950 via-court-panel to-slate-950 border-2 border-court-gold/30 rounded-lg p-3 h-52 md:h-60 flex flex-col justify-between overflow-hidden shadow-2xl">
+                
+                <!-- BENCH (TOP) -->
+                <div class="flex flex-col items-center z-10">
+                    <div class="bg-slate-900 border-2 border-court-gold px-4 py-1.5 rounded-b-lg text-center shadow-lg">
+                        <h3 class="font-pixel text-[10px] text-court-gold">CHIEF JUSTICE BENCH</h3>
+                        <p id="judge-status-text" class="text-[11px] text-slate-300 font-semibold italic mt-0.5">"State your legal submissions."</p>
+                    </div>
+                </div>
+
+                <!-- OPPOSING LAWYERS (BOTTOM LEFT / RIGHT) -->
+                <div class="flex justify-between items-end px-4 z-10">
+                    <!-- PLAYER SIDE -->
+                    <div class="flex flex-col items-center">
+                        <div id="player-avatar" class="w-14 h-14 rounded-full border-2 border-blue-400 bg-slate-900 flex items-center justify-center text-blue-400 text-2xl shadow-lg">
+                            <i class="fa-solid fa-user-tie"></i>
+                        </div>
+                        <span id="player-role-badge" class="font-pixel text-[9px] text-blue-300 mt-1 bg-slate-900/90 px-2 py-0.5 rounded border border-blue-500/40">YOU</span>
+                    </div>
+
+                    <!-- TURN INDICATOR -->
+                    <div class="text-center mb-2">
+                        <span id="round-badge" class="font-pixel text-[10px] text-court-gold bg-black/60 px-3 py-1 rounded border border-court-gold/40">ROUND 1/3</span>
+                    </div>
+
+                    <!-- AI SIDE -->
+                    <div class="flex flex-col items-center">
+                        <div id="ai-avatar" class="w-14 h-14 rounded-full border-2 border-red-500 bg-slate-900 flex items-center justify-center text-red-500 text-2xl shadow-lg">
+                            <i class="fa-solid fa-robot"></i>
+                        </div>
+                        <span id="ai-role-badge" class="font-pixel text-[9px] text-red-300 mt-1 bg-slate-900/90 px-2 py-0.5 rounded border border-red-500/40">AI OPPONENT</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ARGUMENT DIALOGUE LOG -->
+            <div id="dialogue-log" class="bg-slate-950 border border-slate-800 rounded-lg p-3 h-36 overflow-y-auto custom-scrollbar flex flex-col gap-2 text-xs">
+                <!-- Log entries -->
+            </div>
+
+            <!-- PLAYER ACTION CHOICES (NO CLUES / NO ASSISTS) -->
+            <div id="action-box" class="bg-court-panel border border-court-gold/30 rounded-lg p-3 flex flex-col gap-2 shadow-xl">
+                <span class="font-pixel text-[10px] text-court-gold uppercase">SELECT YOUR ARGUMENT STRATEGY:</span>
+                <div id="options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                    <!-- Option buttons -->
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- OBJECTION OVERLAY -->
+    <div id="objection-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm pointer-events-none">
+        <div class="font-pixel text-4xl md:text-6xl text-red-500 tracking-widest border-4 border-red-500 px-6 py-3 bg-black animate-slam uppercase shadow-[0_0_30px_rgba(239,68,68,0.8)]">
+            OBJECTION!
+        </div>
+    </div>
+
+    <!-- VERDICT / RESULT MODAL -->
+    <div id="verdict-modal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-court-panel border-4 border-court-gold rounded-xl max-w-md w-full p-6 text-center flex flex-col gap-4 shadow-2xl relative">
+            <i id="verdict-icon" class="fa-solid fa-trophy text-5xl text-court-gold mx-auto"></i>
+            <h2 id="verdict-title" class="font-pixel text-xl text-court-gold">VERDICT</h2>
+            <p id="verdict-desc" class="text-xs text-slate-200 leading-relaxed bg-black/40 p-3 rounded border border-slate-800">Summary of judicial decision...</p>
+            <button onclick="showCaseSelection()" class="w-full py-3 bg-court-gold hover:bg-yellow-400 text-black font-pixel text-xs rounded transition uppercase">
+                Play Next Duel
+            </button>
+        </div>
+    </div>
+
+    <!-- GAME CODE -->
+    <script>
+        const CASES_DATA = [
+            {
+                id: "case-mischief",
+                title: "Literal vs. Mischief Rule",
+                topic: "Statutory Evasion via Leasehold",
+                facts: "An Act strictly prohibits the transfer of land to religious trusts to stop land hoarding. A landlord granted an 80-year leasehold instead of selling the title.",
+                rounds: [
+                    {
+                        round: 1,
+                        options: [
+                            {
+                                text: "Construct the Act purposively: The 80-year leasehold is a transparent device created to execute the very mischief Parliament intended to suppress.",
+                                weight: +15,
+                                opponent: "Objection! An 80-year lease is legally distinct from a land transfer under plain statutory text. Courts cannot alter defined terms!"
+                            },
+                            {
+                                text: "Enforce strict literal wording: Parliament specified 'sale or transfer of title'. A lease retains ownership, so the Act does not apply.",
+                                weight: -15,
+                                opponent: "The opposing counsel willingly ignores the statute's legislative history and the defect it was enacted to cure!"
+                            }
+                        ]
+                    },
+                    {
+                        round: 2,
+                        options: [
+                            {
+                                text: "Apply Heydon's 4-Point Test: Look at the prior common law defect, Parliament's remedy, and enforce the true reason of the cure.",
+                                weight: +20,
+                                opponent: "Judicial legislation! Inserting 'leases' into a statute that does not write them violates the separation of powers!"
+                            },
+                            {
+                                text: "Demand mechanical symmetry: If Parliament made a drafting omission, it is for the legislature to amend, not this Bench.",
+                                weight: -10,
+                                opponent: "Permitting obvious evasions renders statutory enforcement a meaningless exercise in pedantry!"
+                            }
+                        ]
+                    },
+                    {
+                        round: 3,
+                        options: [
+                            {
+                                text: "Argue Interstitial Legislation: As Cardozo notes, judges must fill statutory gaps to protect the social purpose of the law.",
+                                weight: +15,
+                                opponent: "The Bench must adhere to plain text certainty; otherwise, contract law becomes completely unpredictable!"
+                            },
+                            {
+                                text: "Argue Strict Textual Certainty: Public policy arguments cannot override unambiguous statutory definitions.",
+                                weight: -15,
+                                opponent: "Unambiguous text cannot be weaponized to shield bad-faith evasions of the public interest!"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: "case-cardozo",
+                title: "Philosophy vs. Sociology",
+                topic: "Cardozo's Judicial Process",
+                facts: "A municipal statute imposes mandatory forfeiture on structures breaching strict safety codes. The breaker is a non-profit children's hospital.",
+                rounds: [
+                    {
+                        round: 1,
+                        options: [
+                            {
+                                text: "Invoke Cardozo's Method of Sociology: Law's ultimate cause is social welfare. Strict forfeiture here inflicts public catastrophe.",
+                                weight: +20,
+                                opponent: "Objection! Invoking 'social welfare' replaces objective codified laws with subjective judicial sympathy!"
+                            },
+                            {
+                                text: "Invoke Cardozo's Method of Philosophy & Logic: Impartial uniformity requires strict, symmetrical enforcement regardless of party identity.",
+                                weight: -10,
+                                opponent: "Symmetrical logic pushed to an extreme without equity becomes oppressive and destructive!"
+                            }
+                        ]
+                    },
+                    {
+                        round: 2,
+                        options: [
+                            {
+                                text: "Argue Equity & Custom: The ordinance must be interpreted flexibly within interstitial limits to serve justice.",
+                                weight: +15,
+                                opponent: "Creating unwritten judicial exceptions destroys legal predictability for municipal regulations!"
+                            },
+                            {
+                                text: "Argue Stare Decisis & Uniformity: Lack of uniform statutory application generates public resentment and legal instability.",
+                                weight: -15,
+                                opponent: "Precedent was designed to guide justice, not to compel absurd outcomes in hardship cases!"
+                            }
+                        ]
+                    },
+                    {
+                        round: 3,
+                        options: [
+                            {
+                                text: "Harmonize text with public interest: A fine fulfills statutory compliance without destroying vital public infrastructure.",
+                                weight: +15,
+                                opponent: "The statute mandates forfeiture, not fines! Modifying statutory penalties exceeds judicial jurisdiction!"
+                            },
+                            {
+                                text: "Insist on mandatory statutory text: The statute says 'shall forfeit'. The Bench has no authority to alter 'shall' to 'may'.",
+                                weight: -10,
+                                opponent: "Literalism that destroys essential human welfare misinterprets the true purpose of judge-made law!"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: "case-expiry",
+                title: "Temporary Acts & Expiry",
+                topic: "Rule of Complete Obliteration",
+                facts: "An individual was charged under a temporary emergency rationing law. Before trial ended, the temporary statute expired without a saving clause.",
+                rounds: [
+                    {
+                        round: 1,
+                        options: [
+                            {
+                                text: "Invoke the Common Law Rule of Complete Obliteration: Expired temporary acts are treated as if they never existed.",
+                                weight: +20,
+                                opponent: "Objection! Crimes committed while the law was active cannot be absolved merely by the arrival of a sunset date!"
+                            },
+                            {
+                                text: "Argue Section 6 General Clauses Act principle: Vested liabilities and pending criminal prosecutions survive statutory lapse.",
+                                weight: -15,
+                                opponent: "Section 6 applies strictly to statutory REPEALS, not temporary expiration! You are confusing two distinct doctrines!"
+                            }
+                        ]
+                    },
+                    {
+                        round: 2,
+                        options: [
+                            {
+                                text: "Highlight statutory silence: Parliament chose NOT to insert a saving clause. Courts cannot write one into expired temporary acts.",
+                                weight: +15,
+                                opponent: "Allowing offenders to delay proceedings until a law expires rewards bad-faith litigation tactics!"
+                            },
+                            {
+                                text: "Argue public order continuity: Criminal liability attached at the time of the offence, independent of procedural delays.",
+                                weight: -10,
+                                opponent: "Without statutory backing at the time of judgment, the court lacks jurisdiction to punish!"
+                            }
+                        ]
+                    },
+                    {
+                        round: 3,
+                        options: [
+                            {
+                                text: "Demand immediate release: Without an active penal provision, continuing detention is unconstitutional and illegal.",
+                                weight: +15,
+                                opponent: "Discharging the accused subverts the emergency purpose for which Parliament enacted the statute!"
+                            },
+                            {
+                                text: "Request implied preservation: Infer that Parliament intended pending trials to conclude naturally.",
+                                weight: -15,
+                                opponent: "Implied preservation in criminal law violates the strict rule of construction in penal matters!"
+                            }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        // GAME STATE
+        let activeCase = null;
+        let playerRole = "Prosecution"; // or Defense
+        let currentRound = 0;
+        let playerScore = 50;
+        let aiScore = 50;
+
+        window.onload = function() {
+            renderCasesList();
+        };
+
+        function showCaseSelection() {
+            document.getElementById('screen-cases').classList.remove('hidden');
+            document.getElementById('screen-role').classList.add('hidden');
+            document.getElementById('screen-battle').classList.add('hidden');
+            document.getElementById('verdict-modal').classList.add('hidden');
+        }
+
+        function renderCasesList() {
+            const container = document.getElementById('cases-list');
+            container.innerHTML = CASES_DATA.map((c, i) => `
+                <div onclick="openRoleSelection(${i})" class="bg-court-panel border-2 border-court-gold/30 hover:border-court-gold p-4 rounded-lg cursor-pointer transition transform hover:-translate-y-1 flex flex-col justify-between gap-3 shadow-lg group">
+                    <div>
+                        <span class="font-pixel text-[9px] text-court-gold bg-black/50 px-2 py-0.5 rounded border border-court-gold/30">CASE #${i+1}</span>
+                        <h3 class="font-pixel text-xs text-white mt-2 group-hover:text-court-gold transition">${c.title}</h3>
+                        <p class="text-[11px] text-slate-400 font-semibold mt-1">${c.topic}</p>
+                        <p class="text-xs text-slate-300 mt-2 line-clamp-2">${c.facts}</p>
+                    </div>
+                    <div class="font-pixel text-[10px] text-court-gold flex items-center gap-1 self-end">
+                        ENTER DOCKET <i class="fa-solid fa-arrow-right text-[8px]"></i>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openRoleSelection(caseIdx) {
+            activeCase = CASES_DATA[caseIdx];
+            document.getElementById('role-case-badge').innerText = `CASE #${caseIdx + 1}`;
+            document.getElementById('role-case-title').innerText = activeCase.title;
+            document.getElementById('role-case-facts').innerText = activeCase.facts;
+
+            document.getElementById('screen-cases').classList.add('hidden');
+            document.getElementById('screen-role').classList.remove('hidden');
+        }
+
+        function selectRole(role) {
+            playerRole = role;
+            startBattle();
+        }
+
+        function startBattle() {
+            currentRound = 0;
+            playerScore = 50;
+            aiScore = 50;
+
+            document.getElementById('screen-role').classList.add('hidden');
+            document.getElementById('screen-battle').classList.remove('hidden');
+
+            document.getElementById('player-role-badge').innerText = `YOU (${playerRole.toUpperCase()})`;
+            document.getElementById('ai-role-badge').innerText = `AI (${playerRole === 'Prosecution' ? 'DEFENSE' : 'PROSECUTION'})`;
+
+            document.getElementById('dialogue-log').innerHTML = '';
+            addLog("SYSTEM", `Court is now in session. Case: ${activeCase.title}. State your submissions.`, "gold");
+
+            updateMeters();
+            loadRound();
+        }
+
+        function loadRound() {
+            if (currentRound >= activeCase.rounds.length) {
+                concludeBattle();
+                return;
+            }
+
+            const roundData = activeCase.rounds[currentRound];
+            document.getElementById('round-badge').innerText = `ROUND ${currentRound + 1}/${activeCase.rounds.length}`;
+
+            const grid = document.getElementById('options-grid');
+            grid.innerHTML = '';
+
+            roundData.options.forEach((opt) => {
+                const btn = document.createElement('button');
+                btn.className = "text-left bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-court-gold p-3 rounded text-xs text-slate-200 transition flex flex-col justify-between gap-2 shadow";
+                btn.onclick = () => submitArgument(opt);
+                btn.innerHTML = `
+                    <span>${opt.text}</span>
+                    <span class="font-pixel text-[9px] text-court-gold self-end">PLEAD THIS SUBMISSION &raquo;</span>
+                `;
+                grid.appendChild(btn);
+            });
+        }
+
+        function submitArgument(option) {
+            // Role modifier: Prosecution favors strict text; Defense favors equity/purpose
+            let weight = option.weight;
+            if (playerRole === 'Defense') weight = -weight; // invert logic for defense context
+
+            playerScore = Math.min(90, Math.max(10, playerScore + weight));
+            aiScore = 100 - playerScore;
+            updateMeters();
+
+            addLog(`YOU (${playerRole.toUpperCase()})`, option.text, "blue");
+
+            // Trigger Objection Visual
+            triggerObjection(() => {
+                addLog("AI OPPONENT", option.opponent, "red");
+                
+                currentRound++;
+                setTimeout(() => {
+                    if (currentRound < activeCase.rounds.length) {
+                        loadRound();
+                    } else {
+                        concludeBattle();
+                    }
+                }, 800);
+            });
+        }
+
+        function triggerObjection(callback) {
+            const modal = document.getElementById('objection-modal');
+            const stage = document.getElementById('court-stage');
+            
+            modal.classList.remove('hidden');
+            stage.classList.add('animate-shake');
+
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                stage.classList.remove('animate-shake');
+                if (callback) callback();
+            }, 600);
+        }
+
+        function updateMeters() {
+            document.getElementById('player-score-num').innerText = playerScore;
+            document.getElementById('ai-score-num').innerText = aiScore;
+
+            document.getElementById('bar-player').style.width = `${playerScore}%`;
+            document.getElementById('bar-ai').style.width = `${aiScore}%`;
+
+            const judgeText = document.getElementById('judge-status-text');
+            if (playerScore > 60) {
+                judgeText.innerText = `"The Bench leans toward your legal submissions."`;
+            } else if (aiScore > 60) {
+                judgeText.innerText = `"The Bench finds the opposition highly persuasive."`;
+            } else {
+                judgeText.innerText = `"The arguments are evenly balanced."`;
+            }
+        }
+
+        function addLog(sender, text, color) {
+            const log = document.getElementById('dialogue-log');
+            const item = document.createElement('div');
+            
+            let colorClass = "text-slate-300 border-slate-800";
+            if (color === "blue") colorClass = "text-blue-300 border-blue-500/40 bg-blue-950/20";
+            if (color === "red") colorClass = "text-red-300 border-red-500/40 bg-red-950/20";
+            if (color === "gold") colorClass = "text-court-gold border-court-gold/40 bg-black/40";
+
+            item.className = `p-2 rounded border ${colorClass} leading-relaxed`;
+            item.innerHTML = `<span class="font-pixel text-[9px] block mb-0.5 opacity-80">${sender}:</span>${text}`;
+            
+            log.appendChild(item);
+            log.scrollTop = log.scrollHeight;
+        }
+
+        function concludeBattle() {
+            const modal = document.getElementById('verdict-modal');
+            const title = document.getElementById('verdict-title');
+            const desc = document.getElementById('verdict-desc');
+            const icon = document.getElementById('verdict-icon');
+
+            if (playerScore >= 55) {
+                title.innerText = "VICTORY - BENCH RULES IN YOUR FAVOR";
+                title.className = "font-pixel text-lg text-emerald-400";
+                icon.className = "fa-solid fa-trophy text-5xl text-emerald-400 mx-auto";
+                desc.innerText = `Your legal strategy convinced Chief Justice Cardozo's bench. Final Bench Favor: ${playerScore}%. Excellent advocacy.`;
+            } else {
+                title.innerText = "DEFEAT - JUDGMENT FOR OPPOSITION";
+                title.className = "font-pixel text-lg text-rose-500";
+                icon.className = "fa-solid fa-gavel text-5xl text-rose-500 mx-auto";
+                desc.innerText = `The opposition dismantled your legal position. Final Bench Favor: ${playerScore}%. Study the statutory canons and try again.`;
+            }
+
+            modal.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#172b40">
+<title>Family Law Counselling Lab · Case File 001</title>
+<style>
+:root{--bg:#f4f2ed;--ink:#192638;--navy:#172b40;--blue:#315d7a;--sky:#bdd2e0;--muted:#657181;--panel:#ffffff;--panel2:#edf3f6;--line:#d8dde3;--danger:#b83b3b;--good:#247a52;--gold:#b48a3e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:14px clamp(16px,4vw,48px);background:var(--navy);color:#fff;position:sticky;top:0;z-index:5;box-shadow:0 2px 10px #172b4018}
+.navleft{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.backlink{color:var(--sky);text-decoration:none;font-weight:700;font-size:.88rem}
+.backlink:hover{color:#fff;text-decoration:underline}
+.brand{font-weight:800;letter-spacing:.08em;font-size:.85rem;color:#dce6ed}
+.brand span{color:var(--sky)}
+.topright{display:flex;gap:10px;align-items:center;color:#dce6ed;font-size:.85rem}
+.pill{border:1px solid #3c5873;background:#203952;border-radius:999px;padding:4px 11px;font-weight:700;font-size:.78rem}
+main{max-width:1120px;margin:auto;padding:24px clamp(14px,3vw,34px) 60px}
+.hero{min-height:300px;display:grid;grid-template-columns:1.15fr .85fr;gap:22px;align-items:center;background:linear-gradient(135deg,#172b40 0%,#233f5b 65%,#315d7a 100%);color:#fff;border-radius:20px;padding:clamp(24px,4vw,44px);overflow:hidden;box-shadow:0 10px 30px #172b4018}
+.eyebrow{color:var(--blue);font-size:.76rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.hero .eyebrow{color:var(--sky)}
+.hero h1{font:700 clamp(2rem,4.5vw,3.2rem)/1.08 Georgia,serif;margin:10px 0 16px;max-width:650px;color:#fff}
+.hero p{color:#dce6ed;max-width:620px;margin:0}
+.heroart{position:relative;min-height:240px;display:grid;place-items:center}
+.window{position:absolute;right:6%;top:4%;width:72%;height:88%;border:8px solid #3c5873;border-bottom-width:14px;border-radius:8px;background:linear-gradient(145deg,#1b2e42,#315d7a 55%,#7ca2bd);box-shadow:0 8px 28px #0c172466}
+.rain{position:absolute;inset:0;opacity:.3;background:repeating-linear-gradient(105deg,transparent 0 16px,#ffffff 17px 18px,transparent 19px 31px)}
+.desk{position:absolute;bottom:14%;left:4%;width:92%;height:24px;background:#8c6b53;transform:skewX(-13deg);box-shadow:0 14px 0 #594333}
+.lamp{position:absolute;left:15%;bottom:25%;width:7px;height:75px;background:#dce6ed}
+.lamp:before{content:"";position:absolute;top:-19px;left:-24px;width:54px;height:30px;background:#f2cf7e;clip-path:polygon(20% 0,80% 0,100% 100%,0 100%);filter:drop-shadow(0 0 14px #f2cf7e99)}
+.file{position:absolute;left:37%;bottom:25%;width:98px;height:66px;background:#f4f2ed;border:2px solid #d8dde3;transform:rotate(-8deg);color:var(--navy);font-size:10px;padding:7px;font-weight:900;box-shadow:0 7px 14px #0c172455}
+.btn{border:0;border-radius:10px;padding:12px 18px;font-weight:700;background:var(--navy);color:#fff;box-shadow:0 3px 10px #172b4022;transition:background .15s,transform .1s}
+.btn:hover{background:var(--blue)}
+.hero .btn{background:#fff;color:var(--navy)}
+.hero .btn:hover{background:#edf3f6}
+.btn.secondary{background:#edf3f6;color:var(--navy);border:1px solid #c5d1dc;box-shadow:none}
+.btn.secondary:hover{background:#dce6ed}
+.hero .btn.secondary{background:transparent;color:#fff;border:1px solid #8eb0c9}
+.hero .btn.secondary:hover{background:#ffffff18}
+.btn.ghost{background:#fff;color:var(--muted);border:1px solid var(--line);box-shadow:none}
+.btn.ghost:hover{color:var(--navy);border-color:var(--blue)}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.section{margin-top:22px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,28px);box-shadow:0 6px 20px #172b400a}
+.panel h2{font:700 clamp(1.3rem,2.8vw,1.8rem)/1.2 Georgia,serif;color:var(--navy);margin:4px 0 10px}
+#stageTitle{font:700 clamp(1.7rem,3.5vw,2.3rem)/1.15 Georgia,serif;color:var(--navy);margin:6px 0}
+.muted{color:var(--muted)}
+.hidden{display:none!important}
+.progresswrap{display:flex;align-items:center;gap:12px;margin:20px 0;font-weight:700;font-size:.9rem;color:var(--navy)}
+.progress{height:9px;background:#dce6ed;border-radius:99px;overflow:hidden;flex:1}
+.progress>div{height:100%;width:0;background:linear-gradient(90deg,var(--navy),var(--blue));transition:width .4s}
+.scenegrid{display:grid;grid-template-columns:.9fr 1.1fr;gap:20px}
+.scene{min-height:380px;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(155deg,#2c4761,#172b40);position:relative;display:flex;flex-direction:column;justify-content:flex-end}
+.sceneheader{position:absolute;top:15px;left:15px;right:15px;display:flex;justify-content:space-between;gap:10px;z-index:2}
+.location{font-size:.73rem;letter-spacing:.08em;text-transform:uppercase;background:#172b40cc;color:#dce6ed;border:1px solid #496987;border-radius:99px;padding:5px 10px;font-weight:700}
+.rainlines{position:absolute;inset:0;background:repeating-linear-gradient(105deg,transparent 0 28px,#ffffff12 29px 30px,transparent 31px 43px)}
+.chararea{position:absolute;inset:45px 0 70px;display:flex;align-items:center;justify-content:center;gap:10px}
+.person{width:min(44%,190px);height:auto;filter:drop-shadow(0 15px 12px #0b152066);animation:arrive .9s ease both}
+.person.client{animation:breathe 3.4s ease-in-out infinite}
+.person.lawyer{width:min(32%,140px);opacity:.85;animation-delay:.2s}
+.speech{position:relative;background:#f4f2ed;color:var(--ink);border:1px solid #d8dde3;border-radius:16px;padding:16px 18px;margin:0 16px 18px;z-index:2;box-shadow:0 8px 24px #0c172444}
+.speech:before{content:"";position:absolute;top:-10px;left:35%;border-width:0 12px 12px;border-style:solid;border-color:transparent transparent #f4f2ed}
+.speaker{font-size:.74rem;text-transform:uppercase;letter-spacing:.1em;color:var(--blue);font-weight:800}
+.speech p{margin:4px 0 0;font-size:1.02rem;line-height:1.45}
+.choice-list{display:grid;gap:10px;margin-top:18px}
+.choice{display:flex;align-items:flex-start;gap:12px;text-align:left;width:100%;padding:14px 15px;background:#f8fafb;color:var(--ink);border:1px solid var(--line);border-radius:12px;line-height:1.45;transition:transform .15s,border-color .15s,background .15s}
+.choice:hover:not(:disabled){transform:translateY(-1px);border-color:var(--blue);background:#edf3f6}
+.choice:disabled{opacity:.75;cursor:default}
+.letter{flex:0 0 30px;height:30px;display:grid;place-items:center;border-radius:8px;background:#dce6ed;color:var(--navy);font-weight:800}
+.feedback{margin-top:16px;padding:14px 16px;border-radius:12px;background:#f8fafb;border:1px solid var(--line)}
+.feedback.good{background:#eef8f3;border-color:#8ec9ad}
+.feedback.bad{background:#fdf2f2;border-color:#e2a8a8}
+.feedback strong{display:block;margin-bottom:4px;font-size:1rem}
+.feedback.good strong{color:var(--good)}
+.feedback.bad strong{color:var(--danger)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.evidencegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.evidence{padding:18px;background:#f8fafb;border:1px solid var(--line);border-radius:14px;min-height:150px}
+.evidence .icon{font-size:1.6rem}
+.evidence h3{font:700 1.05rem/1.3 Georgia,serif;color:var(--navy);margin:6px 0}
+.evidence p{font-size:.92rem;color:var(--muted);margin:0}
+.lock{display:inline-block;background:#fdf6e7;border:1px solid #e2c78c;color:#8a6420;border-radius:99px;padding:3px 9px;font-size:.72rem;font-weight:700;margin-top:10px}
+.challenge{display:grid;gap:14px;margin-top:18px}
+.task{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:#f8fafb}
+.task h3{font:700 1.05rem/1.3 Georgia,serif;color:var(--navy);margin:0 0 8px}
+.task label{display:flex;align-items:flex-start;gap:10px;margin:8px 0;color:var(--ink);cursor:pointer}
+.task input{margin-top:4px;accent-color:var(--navy);transform:scale(1.15)}
+.notice{border-left:4px solid var(--blue);padding:12px 16px;background:#edf3f6;color:var(--navy);border-radius:0 10px 10px 0;font-size:.94rem}
+.scorecards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.scorecard{padding:16px;background:#f8fafb;border:1px solid var(--line);border-radius:14px}
+.scorecard strong{font:700 1.8rem/1.2 Georgia,serif;display:block;color:var(--navy);margin:4px 0}
+textarea{width:100%;margin-top:8px;border:1px solid #c5d1dc;border-radius:12px;background:#fff;color:var(--ink);padding:14px;font:inherit}
+textarea:focus{outline:2px solid var(--blue);border-color:var(--blue)}
+footer{padding:28px 10px;text-align:center;color:var(--muted);font-size:.84rem}
+@keyframes arrive{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes breathe{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(.4deg)}}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.heroart{min-height:190px;order:-1}.heroart .window{right:8%;width:75%}.scenegrid{grid-template-columns:1fr}.scene{min-height:350px}.evidencegrid{grid-template-columns:1fr}.scorecards{grid-template-columns:1fr 1fr}.scorecard:last-child{grid-column:1/-1}.topright .pill{display:none}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="navleft">
+    <a class="backlink" href="../index.html">&larr; Back to Course</a>
+    <div class="brand">COUNSELLING <span>LAB</span> / FAMILY LAW</div>
+  </div>
+  <div class="topright"><span class="pill">CASE FILE 001</span><span id="headerStage">Briefing</span></div>
+</header>
+<main>
+<section id="welcome">
+ <div class="hero">
+  <div><div class="eyebrow">An interactive legal reasoning experience</div><h1>The case is not what it first appears.</h1><p>You are a junior lawyer. Your task is not to decide who should win custody. It is to listen carefully, ask the right questions, identify what is missing, and build a defensible initial assessment.</p><div class="actions"><button class="btn" onclick="startCase()">Enter the case &rarr;</button><button class="btn secondary" onclick="showHow()">How to play</button></div></div>
+  <div class="heroart" aria-hidden="true"><div class="window"><div class="rain"></div></div><div class="lamp"></div><div class="desk"></div><div class="file">CONFIDENTIAL<br>FAMILY LAW<br>CASE 001</div></div>
+ </div>
+ <div id="how" class="panel section hidden"><h2>How to play</h2><p>Choose the next question you would ask the client. One option is the strongest next step in this authored scenario. Other options may sound reasonable but can be premature, leading, or too narrow.</p><p>Gather evidence before drawing conclusions. Then complete the reasoning-room tasks. This prototype teaches interview strategy; it does not provide legal advice or determine the outcome of a real custody dispute.</p><button class="btn secondary" onclick="showHow()">Close</button></div>
+ <div class="section panel"><div class="eyebrow">Your mission</div><h2>Three stages. One careful interview.</h2><div class="evidencegrid"><div class="evidence"><div class="icon">🎬</div><h3>01 · Interview room</h3><p>Ask, listen, and follow the client's answers without jumping to conclusions.</p></div><div class="evidence"><div class="icon">🗂️</div><h3>02 · Evidence room</h3><p>Unlock case materials and distinguish facts from assumptions.</p></div><div class="evidence"><div class="icon">🔐</div><h3>03 · Reasoning room</h3><p>Unlock the case review by identifying issues, gaps, and the next evidence to seek.</p></div></div></div>
+</section>
+<section id="game" class="hidden">
+ <div class="eyebrow" id="stageEyebrow">Stage 1 / Interview room</div><h1 id="stageTitle">Meet your client</h1><p class="muted" id="stageIntro">Listen first. Do not decide the case before you understand it.</p>
+ <div class="progresswrap"><span id="progressText">Interview 1 of 4</span><div class="progress"><div id="progressBar"></div></div><span id="points">0 pts</span></div>
+ <div id="interviewStage">
+  <div class="scenegrid">
+   <div class="scene"><div class="sceneheader"><span class="location">Chamber office · 6:15 PM</span><span class="location">● Recording off</span></div><div class="rainlines"></div><div class="chararea">
+    <svg class="person lawyer" viewBox="0 0 180 280" role="img" aria-label="Illustrated junior lawyer"><ellipse cx="90" cy="266" rx="54" ry="9" fill="#080d12" opacity=".4"/><path d="M48 112 Q30 160 24 250 L72 250 L90 155 L108 250 L156 250 Q150 160 132 112Z" fill="#172b40"/><path d="M61 103 L90 142 L119 103 L132 112 L112 165 L68 165 L48 112Z" fill="#f4f2ed"/><path d="M82 128 L90 142 L98 128 L95 176 L85 176Z" fill="#315d7a"/><rect x="77" y="75" width="26" height="36" rx="10" fill="#a86e50"/><ellipse cx="90" cy="55" rx="39" ry="45" fill="#b77d5c"/><path d="M51 55 Q43 7 89 9 Q130 7 130 48 L120 34 Q93 23 66 37 L57 64Z" fill="#29252a"/><circle cx="76" cy="55" r="3" fill="#24242a"/><circle cx="104" cy="55" r="3" fill="#24242a"/><path d="M79 74 Q90 80 101 74" stroke="#663d35" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+    <svg class="person client" viewBox="0 0 180 280" role="img" aria-label="Illustrated client Meera"><ellipse cx="90" cy="266" rx="54" ry="9" fill="#080d12" opacity=".4"/><path d="M45 116 Q28 160 24 250 L72 250 L90 158 L108 250 L156 250 Q151 158 135 116Z" fill="#8c5961"/><path d="M54 116 Q90 140 126 116 L139 142 L116 210 L64 210 L41 142Z" fill="#bb7b79"/><path d="M69 116 L90 144 L111 116 L121 125 L111 160 L69 160 L59 125Z" fill="#f0d9c6"/><rect x="77" y="78" width="26" height="36" rx="10" fill="#a76c50"/><ellipse cx="90" cy="57" rx="39" ry="46" fill="#bd8261"/><path d="M50 65 Q37 8 89 8 Q139 9 130 73 L121 101 L111 87 L115 39 Q89 23 65 39 L63 91 L56 102Z" fill="#24232b"/><path d="M52 50 Q41 86 58 123 L70 137 L68 87 L60 48Z" fill="#24232b"/><path d="M128 50 Q141 86 123 123 L111 137 L113 87 L120 48Z" fill="#24232b"/><circle cx="76" cy="57" r="3.2" fill="#29232a"/><circle cx="104" cy="57" r="3.2" fill="#29232a"/><path d="M80 77 Q90 73 100 77" stroke="#75423d" stroke-width="3" fill="none" stroke-linecap="round"/><path id="clientMouth" d="M79 86 Q90 92 101 86" stroke="#7c393a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M60 118 Q90 139 120 118" stroke="#e3b6a9" stroke-width="3" fill="none"/></svg>
+   </div><div class="speech"><div class="speaker" id="speaker">Meera · Client</div><p id="clientLine">Thank you for seeing me. I am worried that I may lose my daughter.</p></div></div>
+   <div class="panel"><div class="eyebrow">Your next move</div><h2 id="questionTitle">What should you ask first?</h2><p class="muted" id="questionHint">Choose the question that best helps you understand the client's situation at this point.</p><div id="choices" class="choice-list"></div><div id="feedback" class="feedback hidden" aria-live="polite"></div><div class="toolbar" id="interviewToolbar"><button id="retryBtn" class="btn secondary hidden" onclick="showInterview()">Try this decision again</button><button id="continueBtn" class="btn hidden" onclick="continueInterview()">Continue interview &rarr;</button><button class="btn ghost" onclick="resetCase()">Restart case</button></div></div>
+  </div>
+ </div>
+ <div id="evidenceStage" class="panel hidden"><div class="eyebrow">Stage 2 / Evidence room</div><h2>The facts you have unlocked</h2><p class="muted">These are the details Meera has shared in this interview. They are not all independently verified.</p><div id="evidenceCards" class="evidencegrid"></div><div class="notice section">A client's account is important evidence, but it is not the same as an independently verified fact. Keep the source and reliability of each item in view.</div><div class="toolbar"><button class="btn" onclick="openReasoning()">Unlock reasoning room &rarr;</button><button class="btn ghost" onclick="resetCase()">Restart case</button></div></div>
+ <div id="reasonStage" class="panel hidden"><div class="eyebrow">Stage 3 / Reasoning room</div><h2>Three locks stand between you and the case review.</h2><p class="muted">Choose all the responses that fit the information available. This is an initial assessment, not a final custody recommendation.</p>
+  <div class="challenge">
+   <div class="task"><h3>🔐 Lock 1 — Frame the issue</h3><p>Which is the most defensible principal issue at this stage?</p><label><input type="radio" name="issue" value="a"> Whether Meera earns enough money to raise her daughter.</label><label><input type="radio" name="issue" value="b"> What arrangement would best serve the child's welfare, based on relevant facts still to be established.</label><label><input type="radio" name="issue" value="c"> Whether the father should automatically receive custody because he can provide more.</label></div>
+   <div class="task"><h3>🔐 Lock 2 — Identify what is missing</h3><p>Select the information you would still seek before making an informed assessment.</p><label><input type="checkbox" name="gap" value="a"> More detail about the child's routine, needs, and adjustment to current arrangements.</label><label><input type="checkbox" name="gap" value="b"> Details of the existing contact arrangements and the child's responses before and after contact.</label><label><input type="checkbox" name="gap" value="c"> Relevant corroborating records or observations, where appropriate and proportionate.</label><label><input type="checkbox" name="gap" value="d"> Assume the higher-income parent is automatically the better choice.</label></div>
+   <div class="task"><h3>🔐 Lock 3 — Choose the next evidence to seek</h3><p>Which is the strongest next step?</p><label><input type="radio" name="evidence" value="a"> Seek relevant school or routine records and clarify contact history, while asking Meera for specific examples and dates.</label><label><input type="radio" name="evidence" value="b"> Tell Meera to stop all contact until the dispute is resolved.</label><label><input type="radio" name="evidence" value="c"> Make a final recommendation based only on the first interview.</label></div>
+  </div>
+  <div id="reasonFeedback" class="feedback hidden" aria-live="polite"></div><div class="toolbar"><button class="btn" onclick="checkLocks()">Test the locks</button><button class="btn ghost" onclick="resetCase()">Restart case</button></div>
+ </div>
+ <div id="debriefStage" class="panel hidden"><div class="eyebrow">Case review / Debrief</div><h2>Your initial case assessment</h2><p class="muted">A strong counsellor does not confuse a persuasive story with a complete evidential picture.</p><div class="scorecards"><div class="scorecard"><span class="muted">Interview score</span><strong id="finalScore">0</strong><span class="muted">out of 100</span></div><div class="scorecard"><span class="muted">Questions explored</span><strong id="finalQuestions">0/4</strong><span class="muted">decision points</span></div><div class="scorecard"><span class="muted">Reasoning locks</span><strong id="finalLocks">0/3</strong><span class="muted">completed</span></div></div><h3>Before you advise the client, record your thinking</h3><label for="notes" class="muted">Material facts · uncertainties · principal and subsidiary issues · evidence to seek</label><textarea id="notes" rows="6" placeholder="Write an initial assessment. Identify what is known, what is alleged, what is missing, and what you would ask next."></textarea><div class="toolbar"><button class="btn" onclick="downloadNotes()">Export my case notes</button><button class="btn secondary" onclick="resetCase()">Replay the case</button></div><div class="notice section"><strong>Faculty note:</strong> The “best next question” choices are authored for this scenario to teach sequencing and issue spotting. They are not universal rules for every client interview. Faculty should review the legal content before classroom use.</div></div>
+</section>
+<footer>Family Law Counselling Lab · Case File 001 · Interactive Pedagogy Module</footer>
+</main>
+<script>
+const steps=[
+{line:"Thank you for seeing me. I am worried that I may lose my daughter.",title:"What should you ask Meera first?",hint:"Start with the child's actual circumstances rather than a conclusion about who should win.",choices:[
+{key:"A",text:"What is your monthly income, and how does it compare with your husband's? We need to establish whether you can support your daughter.",good:false,why:"This makes comparative income the starting point and risks treating financial resources as decisive. You have not yet established the child's present arrangements or day-to-day care.",response:"Meera looks down. “I can tell you about money, but I thought you would first want to know how she is doing.”"},
+{key:"B",text:"Why does your husband want custody now? Has he raised complaints about your parenting?",good:false,why:"This may be relevant later, but it begins with the other parent's motives and possible accusations before establishing the child's current circumstances.",response:"“We argue about many things,” Meera says. “I am not sure which of those matters to the case.”"},
+{key:"C",text:"Could you describe your daughter's living arrangements since the separation, including who looks after her daily needs and how her routine has been maintained?",good:true,why:"This open question establishes the child's current arrangements, continuity, caregiving, and routine without presuming the legal outcome.",response:"“We have lived separately for eight months. She has stayed with me, and I manage school, meals, and most appointments. She is settled at her school.”",evidence:[["🏠","Current arrangements","The child has lived with Meera since the separation eight months ago."],["📚","School routine","Meera says the child is settled at her current school."],["🩺","Daily care","Meera says she handles meals, school attendance, and most appointments."]]},
+{key:"D",text:"Does your daughter want to continue living with you? Her preference may help determine what is best.",good:false,why:"A child's views may be relevant, but asking this first risks over-weighting a preference before understanding age, context, current routine, and how the child's views should appropriately be explored.",response:"“She is only six. I do not want to put her in the middle of this.”"}
+]},
+{line:"I have managed her routine. My husband says he can give her a bigger home, private school, and more activities.",title:"What should you explore next?",hint:"You know who has been providing day-to-day care. Explore the child's experience, not just the adults' competing claims.",choices:[
+{key:"A",text:"So your husband has not been involved in parenting, has he?",good:false,why:"This is a leading question. The facts do not establish that the father has been uninvolved, and the question invites agreement rather than reliable detail.",response:"“I did not say that. He loves her, but we have different routines.”"},
+{key:"B",text:"How has your daughter adjusted emotionally to the current routine and the separation? What changes have you noticed, if any?",good:true,why:"This explores the child's lived experience and asks for observations rather than assumptions about which parent is preferable.",response:"“She seems settled at school, but she sometimes asks when she will see her father. I try not to speak badly about him.”",evidence:[["💬","Child's adjustment","Meera reports that the child seems settled but asks about seeing her father."],["🏫","Continuity","School appears to provide a point of stability, but more detail may be needed."]]},
+{key:"C",text:"Would you agree that a bigger home and private schooling do not matter if you are the primary caregiver?",good:false,why:"This invites the client to endorse your conclusion. It oversimplifies welfare and turns the interview into advocacy before all relevant circumstances are known.",response:"“I do not want to dismiss what he can offer. I just want someone to look at the whole picture.”"},
+{key:"D",text:"How much more does your husband earn, and what extracurricular activities can he pay for?",good:false,why:"These details may have some relevance, but returning immediately to financial comparison narrows the inquiry and leaves the child's emotional experience unexplored.",response:"“I know he earns more. I am not sure that tells you how she is coping.”"}
+]},
+{line:"She misses him. I am afraid that if he gets custody, I will barely see her.",title:"What should you ask about the father's contact?",hint:"Acknowledge the concern without treating a feared outcome as an established fact.",choices:[
+{key:"A",text:"Has he threatened to stop you from seeing your daughter if he gets custody?",good:false,why:"This is a leading, threat-focused question. Ask neutrally about actual communications and arrangements before framing the situation as a threat.",response:"“He has not said that in those words. I am worried about what might happen.”"},
+{key:"B",text:"If you are worried about losing contact, should we immediately ask for an order guaranteeing your visits?",good:false,why:"This jumps to a remedy before understanding the existing contact pattern, the child's response, and the specific basis for the concern.",response:"“Perhaps, but I do not know what arrangement would be realistic yet.”"},
+{key:"C",text:"What contact has your daughter had with her father since the separation, and how does she seem before and after those visits?",good:true,why:"This gathers concrete information about current contact and the child's response without assuming that contact is harmful or that future contact will be denied.",response:"“He sees her on some weekends. She usually enjoys daytime visits, but recently she seemed anxious when an overnight stay was mentioned.”",evidence:[["🗓️","Contact pattern","Meera reports that the father sees the child on some weekends."],["🙂","Daytime visits","Meera says the child usually enjoys daytime visits."],["🌙","Overnight concern","Meera noticed anxiety when an overnight stay was mentioned; the reason is not yet known."]]},
+{key:"D",text:"Could your husband be using his financial position to pressure you into giving up custody?",good:false,why:"This introduces a speculative motive without supporting facts. Explore specific words, actions, and events before characterising conduct as pressure.",response:"“I cannot say that for certain. I am frightened, but I want to be accurate.”"}
+]},
+{line:"She enjoys daytime visits, but she became anxious when an overnight stay was mentioned. I do not know why.",title:"What is the most careful next step?",hint:"A concerning observation is a reason to inquire further, not a complete explanation by itself.",choices:[
+{key:"A",text:"Tell the court that overnight visits should stop because your daughter is anxious.",good:false,why:"This converts one reported observation into a conclusion and a proposed outcome without exploring context, frequency, the child's own explanation, or other evidence.",response:"“I do not know whether she was anxious about the overnight stay itself or something else.”"},
+{key:"B",text:"Reassure Meera that the anxiety is normal and that the existing arrangement should continue.",good:false,why:"This dismisses a potentially relevant observation without inquiry. The information is too limited to label the reaction normal or insignificant.",response:"“I would feel better if we understood what was troubling her.”"},
+{key:"C",text:"Because Meera has been the primary day-to-day caregiver, recommend that the child remain with her without further inquiry.",good:false,why:"Caregiving history matters, but it does not eliminate the need to examine the child's circumstances, the father's relationship, and the unexplained anxiety.",response:"“I want you to look at everything, not only what I have done.”"},
+{key:"D",text:"Ask when the anxiety began, what the child said or did, and whether there are specific observations or records that could clarify it; avoid drawing a conclusion yet.",good:true,why:"This follows the evidence. It clarifies timing, context, and the basis for the observation, while leaving room for proportionate corroboration and avoiding premature conclusions.",response:"“I can think through the dates and what happened. I may also be able to check the messages about the overnight visit.”",evidence:[["📱","Messages to review","Relevant messages may clarify what was proposed and when."],["🧭","Unresolved question","The source and meaning of the child's anxiety remain uncertain."],["📝","Next inquiry","Ask for dates, context, exact words if remembered, and any proportionate corroborating material."]]}
+]}
+];
+let index=0,score=0,answered=0,locks=0,allEvidence=[];
+function startCase(){document.getElementById('welcome').classList.add('hidden');document.getElementById('game').classList.remove('hidden');index=0;score=0;answered=0;locks=0;allEvidence=[];showInterview();window.scrollTo({top:0,behavior:'smooth'});}
+function showHow(){document.getElementById('how').classList.toggle('hidden')}
+function showInterview(){
+  setStage('interview');
+  let s=steps[index];
+  document.getElementById('stageEyebrow').textContent='Stage 1 / Interview room';
+  document.getElementById('stageTitle').textContent='Meet Meera';
+  document.getElementById('stageIntro').textContent='Listen carefully. Ask one question at a time. Avoid assuming what the facts mean.';
+  document.getElementById('progressText').textContent=`Interview ${index+1} of ${steps.length}`;
+  document.getElementById('progressBar').style.width=(index/steps.length*100)+'%';
+  document.getElementById('points').textContent=score+' pts';
+  document.getElementById('clientLine').textContent=s.line;
+  document.getElementById('questionTitle').textContent=s.title;
+  document.getElementById('questionHint').textContent=s.hint;
+  document.getElementById('feedback').className='feedback hidden';
+  document.getElementById('continueBtn').classList.add('hidden');
+  document.getElementById('retryBtn').classList.add('hidden');
+  let choices=document.getElementById('choices');
+  choices.innerHTML='';
+  s.choices.forEach(c=>{
+    let b=document.createElement('button');
+    b.className='choice';
+    let l=document.createElement('span');
+    l.className='letter';
+    l.textContent=c.key;
+    let t=document.createElement('span');
+    t.textContent=c.text;
+    b.append(l,t);
+    b.onclick=()=>choose(c);
+    choices.appendChild(b);
+  });
+  document.getElementById('headerStage').textContent='Interview';
+}
+function setStage(which){
+  ['interviewStage','evidenceStage','reasonStage','debriefStage'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+  if(which==='interview')document.getElementById('interviewStage').classList.remove('hidden');
+  if(which==='evidence')document.getElementById('evidenceStage').classList.remove('hidden');
+  if(which==='reason')document.getElementById('reasonStage').classList.remove('hidden');
+  if(which==='debrief')document.getElementById('debriefStage').classList.remove('hidden');
+}
+function choose(c){
+  let fb=document.getElementById('feedback');
+  fb.classList.remove('hidden','good','bad');
+  fb.classList.add(c.good?'good':'bad');
+  fb.innerHTML='<strong>'+(c.good?'Strong next question':'A plausible-sounding detour')+'</strong>'+c.why+'<p style="margin:10px 0 0"><em>Client reaction:</em> '+c.response+'</p>';
+  document.getElementById('clientLine').textContent=c.response;
+  document.querySelectorAll('#choices .choice').forEach(x=>x.disabled=true);
+  if(c.good){
+    score+=20;
+    answered++;
+    if(c.evidence)c.evidence.forEach(e=>allEvidence.push(e));
+    document.getElementById('continueBtn').textContent=index===steps.length-1?'Review the evidence →':'Continue interview →';
+    document.getElementById('continueBtn').classList.remove('hidden');
+    document.getElementById('retryBtn').classList.add('hidden');
+  }else{
+    score=Math.max(0,score-3);
+    document.getElementById('retryBtn').classList.remove('hidden');
+    document.getElementById('continueBtn').classList.add('hidden');
+  }
+  document.getElementById('points').textContent=score+' pts';
+}
+function continueInterview(){if(index<steps.length-1){index++;showInterview()}else{showEvidence()}window.scrollTo({top:0,behavior:'smooth'});}
+function showEvidence(){
+  setStage('evidence');
+  document.getElementById('stageEyebrow').textContent='Stage 2 / Evidence room';
+  document.getElementById('stageTitle').textContent='Review client account';
+  document.getElementById('stageIntro').textContent='Separate unverified statements from facts requiring independent corroboration.';
+  document.getElementById('headerStage').textContent='Evidence room';
+  document.getElementById('progressText').textContent='Interview complete';
+  document.getElementById('progressBar').style.width='100%';
+  let box=document.getElementById('evidenceCards');
+  box.innerHTML='';
+  allEvidence.forEach(e=>{
+    let d=document.createElement('div');
+    d.className='evidence';
+    d.innerHTML='<div class="icon">'+e[0]+'</div><h3></h3><p></p><span class="lock">UNVERIFIED CLIENT ACCOUNT</span>';
+    d.querySelector('h3').textContent=e[1];
+    d.querySelector('p').textContent=e[2];
+    box.appendChild(d);
+  });
+  if(!allEvidence.length)box.innerHTML='<p>No evidence unlocked. Replay the interview and choose questions that gather material facts.</p>';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function openReasoning(){
+  setStage('reason');
+  document.getElementById('stageEyebrow').textContent='Stage 3 / Reasoning room';
+  document.getElementById('stageTitle').textContent='Initial legal assessment';
+  document.getElementById('stageIntro').textContent='Frame the issue around child welfare and identify evidential gaps.';
+  document.getElementById('headerStage').textContent='Reasoning room';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function checkLocks(){
+  let issue=document.querySelector('input[name="issue"]:checked');
+  let gaps=[...document.querySelectorAll('input[name="gap"]:checked')].map(x=>x.value);
+  let ev=document.querySelector('input[name="evidence"]:checked');
+  let correct=(issue&&issue.value==='b')&&(gaps.includes('a')&&gaps.includes('b')&&gaps.includes('c')&&!gaps.includes('d'))&&(ev&&ev.value==='a');
+  let fb=document.getElementById('reasonFeedback');
+  fb.classList.remove('hidden','good','bad');
+  if(correct){
+    fb.classList.add('good');
+    fb.innerHTML='<strong>All three locks opened.</strong>You have framed a welfare-focused issue, identified material gaps, and chosen proportionate evidence-gathering rather than a premature conclusion. The facts still need to be tested and the applicable law verified.';
+    locks=3;
+    document.getElementById('finalScore').textContent=score+20;
+    document.getElementById('finalQuestions').textContent=answered+'/4';
+    document.getElementById('finalLocks').textContent='3/3';
+    setTimeout(()=>{
+      setStage('debrief');
+      document.getElementById('stageEyebrow').textContent='Case review / Debrief';
+      document.getElementById('stageTitle').textContent='Case assessment notes';
+      document.getElementById('stageIntro').textContent='Synthesize your findings before advising the client.';
+      document.getElementById('headerStage').textContent='Case review';
+      window.scrollTo({top:0,behavior:'smooth'});
+    },700);
+  }else{
+    fb.classList.add('bad');
+    fb.innerHTML='<strong>Some locks remain closed.</strong>Review each choice. Avoid making income, gender, or a single reported reaction automatically decisive. Identify what is missing and choose evidence-gathering that tests rather than assumes.';
+  }
+}
+function downloadNotes(){
+  let text='FAMILY LAW COUNSELLING LAB — CASE 001\nInitial case assessment\n\n'+document.getElementById('notes').value+'\n\nInterview score: '+(score+(locks===3?20:0))+'\nQuestions explored: '+answered+'/4\nReasoning locks: '+locks+'/3\n\nReminder: This is a learning prototype, not legal advice. Verify legal propositions and source material.';
+  let blob=new Blob([text],{type:'text/plain;charset=utf-8'});
+  let a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='family-law-case-001-notes.txt';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function resetCase(){
+  document.getElementById('game').classList.add('hidden');
+  document.getElementById('welcome').classList.remove('hidden');
+  document.getElementById('headerStage').textContent='Briefing';
+  document.getElementById('reasonFeedback').className='feedback hidden';
+  document.querySelectorAll('input[type=radio],input[type=checkbox]').forEach(x=>x.checked=false);
+  document.getElementById('notes').value='';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>

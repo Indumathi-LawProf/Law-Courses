@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Law Tiles: Learn, Practise, Test</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f2ed;--ink:#172b40;--card:#ffffff;--back:#172b40;--backtxt:#f4f2ed;--rel:#edf3f6;--sec:#dce6ed;--ok:#2e9e6b;--bad:#c94040;--btn:#315d7a;--mute:#657181;--sel:#bdd2e0;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121f2d;--ink:#f4f2ed;--card:#1b2e42;--back:#315d7a;--backtxt:#f4f2ed;--rel:#22384f;--sec:#294663;--mute:#9eb0c2;--ok:#4cc38a;--bad:#ff7b7b;--btn:#4a82a8;--sel:#315d7a}}
+:root[data-theme="dark"]{--bg:#121f2d;--ink:#f4f2ed;--card:#1b2e42;--back:#315d7a;--backtxt:#f4f2ed;--rel:#22384f;--sec:#294663;--mute:#9eb0c2;--ok:#4cc38a;--bad:#ff7b7b;--btn:#4a82a8;--sel:#315d7a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Baloo 2","Trebuchet MS",system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px}
+.back-nav{margin-bottom:10px}
+.back-nav a{color:var(--btn);font-weight:700;text-decoration:none;font-size:.95rem}
+.back-nav a:hover{text-decoration:underline}
+h1{font-family:Georgia,serif;color:var(--ink);font-size:1.85rem;margin:4px 0 10px;line-height:1.15}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:8px 16px;cursor:pointer;background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+button.go{background:var(--btn);color:#fff;box-shadow:none}
+button:focus-visible{outline:3px solid var(--btn);outline-offset:2px}
+.tabs button{border-radius:12px;flex:1}
+.hint{color:var(--mute);margin:4px 0 10px}
+.stats{display:flex;gap:16px;font-weight:700;margin:4px 0 10px;flex-wrap:wrap}
+.msg{min-height:3em;font-weight:700;margin-top:10px}
+.win{background:var(--card);border-radius:16px;padding:14px;box-shadow:inset 0 0 0 2px var(--ok)}
+.note{color:var(--mute);font-size:.85rem;margin-top:16px}
+/* learn */
+.row{display:flex;align-items:center;gap:8px;background:var(--rel);border-radius:12px;padding:8px 10px;margin-bottom:6px;cursor:pointer;min-height:48px}
+.row span.t{flex:1;font-weight:700}
+.slot{min-width:84px;min-height:36px;border-radius:10px;border:2px dashed var(--ink);display:flex;align-items:center;justify-content:center;font-weight:700;padding:0 6px;text-align:center}
+.row.ok{box-shadow:inset 0 0 0 3px var(--ok)}.row.ok .slot{border:2px solid var(--ok);background:var(--sec)}
+.row.no{animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pool{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{background:var(--sec);border-radius:10px;padding:8px 12px;font-weight:700;cursor:grab;box-shadow:inset 0 0 0 2px var(--ink);border:0;color:var(--ink)}
+.chip.sel{background:var(--sel);color:var(--ink)}
+/* tiles */
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tile{display:block;width:100%;perspective:600px;aspect-ratio:3/4;min-height:90px;border:0;padding:0;background:none;box-shadow:none;border-radius:14px}
+.in{display:block;position:relative;width:100%;height:100%;transition:transform .4s;transform-style:preserve-3d}
+.tile.up .in,.tile.done .in{transform:rotateY(180deg)}
+.f{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px;line-height:1.1}
+.back{background:var(--back);color:var(--backtxt);font-size:2rem}
+.front{transform:rotateY(180deg);font-size:.8rem;font-weight:700;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.front.rel{background:var(--rel)}.front.sec{background:var(--sec);font-size:1.1rem}
+.tile.done .front{box-shadow:inset 0 0 0 4px var(--ok)}.tile.done{pointer-events:none}
+/* quiz */
+.q{font-size:1.2rem;font-weight:700;margin:6px 0 12px}
+.opts{display:grid;gap:8px}
+.opts button{border-radius:12px;text-align:left;padding:12px 14px}
+.opts button.right{background:var(--ok);color:#fff;box-shadow:none}
+.opts button.wrong{background:var(--bad);color:#fff;box-shadow:none}
+@media (prefers-reduced-motion:reduce){.in{transition:none}.row.no{animation:none}}
+@media (min-width:480px){.front{font-size:.92rem}.front.sec{font-size:1.35rem}}
+</style>
+</head>
+<body>
+<main>
+<div class="back-nav"><a href="../index.html">&larr; Back to Course</a></div>
+<h1>Law Tiles</h1>
+<div class="bar tabs" id="tabs" role="group" aria-label="Game mode"></div>
+<div class="bar" id="acts" role="group" aria-label="Choose an Act"></div>
+<div id="stage"></div>
+<p class="note">Study aid only. HMA = Hindu Marriage Act 1955, SMA = Special Marriage Act 1954, IDA = Indian Divorce Act 1869, ICA = Indian Christian Marriage Act 1872. Check the bare acts before relying on any section number.</p>
+</main>
+<script>
+const DATA={
+HMA:[["Restitution of conjugal rights","s.9"],["Judicial separation","s.10"],["Void marriage","s.11"],["Voidable marriage","s.12"],["Divorce on fault grounds","s.13(1)"],["Divorce by mutual consent","s.13B"],["Interim maintenance","s.24"],["Permanent alimony","s.25"],["Custody of children","s.26"],["Disposal of property","s.27"]],
+SMA:[["Restitution of conjugal rights","s.22"],["Judicial separation","s.23"],["Void marriage","s.24"],["Voidable marriage","s.25"],["Divorce on fault grounds","s.27(1)"],["Divorce by mutual consent","s.28"],["Interim maintenance","s.36"],["Permanent alimony","s.37"],["Custody of children","s.38"],["Disposal of property","s.42"]],
+IDA:[["Restitution of conjugal rights","s.32"],["Judicial separation","s.22"],["Void marriage","s.18"],["Voidable marriage","s.19"],["Divorce on fault grounds","s.10(1)"],["Divorce by mutual consent","s.10A"],["Interim maintenance","s.36"],["Permanent alimony","s.37"],["Custody of children","ss.41\u201343"],["Disposal of settlements","s.39"]],
+ICA:[["Who may solemnize a marriage","Part I (ss.4\u20139)"],["Time and place of marriage","Part II (ss.10\u201311)"],["Notice and certificate by licensed Minister","Part III (ss.12\u201326)"],["Registration by Ministers","Part IV (ss.27\u201337)"],["Marriage before a Marriage Registrar","Part V (ss.38\u201359)"],["Marriage of Indian Christians (certified)","Part VI (ss.60\u201365)"],["Offences and penalties","Part VII (ss.66\u201376)"],["Miscellaneous (evidence, fees, rules)","Part VIII (ss.77\u201388)"],["Marriage not as per Act is void","s.4"],["Persons who may solemnize","s.5"],["Hours: 6 am to 7 pm","s.10"],["Consent for a minor: father, guardian or mother","s.19"],["Certificate void after 2 months","s.26"],["Petition when consent is withheld or person is of unsound mind","s.45"],["Petition when Registrar refuses certificate","s.46"],["Costs and damages for a frivolous protest","s.49"],["Minimum age 21 (man) and 18 (woman), no living spouse","s.60"],["Solemnizing without authority (offence)","s.68"],["Prosecution within 2 years","s.76"],["Irregularities that do not void a marriage","s.77"]]};
+const TABS=[["learn","Learn"],["tiles","Practise"],["quiz","Test"]];
+let tab="learn",act="HMA",best={};
+try{best=JSON.parse(localStorage.getItem("lawgame")||"{}")}catch(e){best={}}
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const saveBest=(k,v,low)=>{if(best[k]==null||(low?v<best[k]:v>best[k])){best[k]=v;try{localStorage.setItem("lawgame",JSON.stringify(best))}catch(e){}return true}return false};
+function pool(){
+ if(act!=="Mix")return DATA[act].map(p=>({rel:p[0],sec:p[1],act}));
+ const o=[];Object.keys(DATA).forEach(a=>DATA[a].forEach(p=>o.push({rel:p[0]+" ("+a+")",sec:a+" "+p[1],act:a})));return o}
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function bars(){
+ const t=$("tabs");t.innerHTML="";TABS.forEach(([k,n])=>{const b=el("button",null,n);b.setAttribute("aria-pressed",k===tab);b.onclick=()=>{tab=k;bars();run()};t.appendChild(b)});
+ const a=$("acts");a.innerHTML="";["HMA","SMA","IDA","ICA","Mix"].forEach(m=>{const b=el("button",null,m==="Mix"?"Mix all":m);b.setAttribute("aria-pressed",m===act);b.onclick=()=>{act=m;bars();run()};a.appendChild(b)})}
+function run(){const s=$("stage");s.innerHTML="";({learn,tiles,quiz})[tab](s)}
+
+function learn(s){
+ const items=shuffle(pool()).slice(0,8);let sel=null,filled=0,miss=0;
+ s.appendChild(el("p","hint","Tap a section number, then tap the matching relief. You can also drag and drop."));
+ const msg=el("div","msg");const rows=el("div");const chips=el("div","pool");
+ function place(ci,ri){
+  const chip=chipEls[ci],row=rowEls[ri];if(!chip||row.classList.contains("ok"))return;
+  if(items[ri].sec===chip.textContent){row.classList.add("ok");row.querySelector(".slot").textContent=chip.textContent;chip.remove();sel=null;filled++;msg.textContent="Correct!";
+   if(filled===8){const nb=saveBest("learn-"+act,miss,true);msg.innerHTML="";const w=el("div","win","All matched with "+miss+" wrong tries."+(nb?" New best!":"")+" Press New round to play again.");msg.appendChild(w)}}
+  else{miss++;msg.textContent="Not quite. Try another.";row.classList.remove("no");void row.offsetWidth;row.classList.add("no");chip.classList.remove("sel");sel=null}}
+ const rowEls=items.map((it,i)=>{const r=el("div","row");r.appendChild(el("span","t",it.rel));r.appendChild(el("span","slot",""));
+  r.onclick=()=>{if(sel!=null)place(sel,i)};r.ondragover=e=>e.preventDefault();r.ondrop=e=>{e.preventDefault();const c=e.dataTransfer.getData("text");if(c!=="")place(+c,i)};rows.appendChild(r);return r});
+ const chipEls=shuffle(items.map((it,i)=>i)).map(i=>{const c=el("button","chip",items[i].sec);c.draggable=true;
+  c.onclick=()=>{chipEls.forEach(x=>x.classList.remove("sel"));sel=i;c.classList.add("sel")};
+  c.ondragstart=e=>{e.dataTransfer.setData("text",String(i));sel=i};chips.appendChild(c);return c});
+ const map={};chipEls.forEach(c=>{const idx=items.findIndex(it=>it.sec===c.textContent);map[idx]=c});
+ Object.keys(map).forEach(k=>chipEls[k]=map[k]);
+ s.append(rows,chips,msg);
+ const b=el("button","go","New round");b.onclick=run;s.appendChild(b);
+ s.insertBefore(el("div","stats","Best (fewest wrong tries): "+(best["learn-"+act]!=null?best["learn-"+act]:"-")),rows)}
+
+function tiles(s){
+ const ps=shuffle(pool()).slice(0,8);let first=null,lock=false,moves=0,matched=0;
+ const st=el("div","stats");const mv=el("span",null,"Moves: 0"),mt=el("span",null,"Matched: 0/8"),bs=el("span",null,"Best: "+(best["tiles-"+act]||"-"));st.append(mv,mt,bs);
+ const g=el("div","grid"),msg=el("div","msg");msg.setAttribute("aria-live","polite");
+ s.append(el("p","hint","Flip two tiles. Match each relief with its section number."),st,g,msg);
+ const all=[];ps.forEach((p,i)=>{all.push({id:i,t:p.rel,k:"rel"});all.push({id:i,t:p.sec,k:"sec"})});
+ shuffle(all).forEach(t=>{
+  const b=el("button","tile");b.dataset.id=t.id;b.dataset.k=t.k;b.setAttribute("aria-label","Tile");
+  const inn=el("span","in");inn.append(el("span","f back","\u2696\uFE0F"),el("span","f front "+t.k,t.t));b.appendChild(inn);
+  b.onclick=()=>{
+   if(lock||b.classList.contains("up")||b===first)return;b.classList.add("up");
+   if(!first){first=b;return}
+   moves++;mv.textContent="Moves: "+moves;const a=first;first=null;lock=true;
+   if(a.dataset.id===b.dataset.id&&a.dataset.k!==b.dataset.k){a.classList.add("done");b.classList.add("done");matched++;mt.textContent="Matched: "+matched+"/8";lock=false;msg.textContent="Nice match!";
+    if(matched===8){const nb=saveBest("tiles-"+act,moves,true);if(nb)bs.textContent="Best: "+moves;msg.innerHTML="";msg.appendChild(el("div","win","All 8 pairs in "+moves+" moves."+(nb?" New best!":"")))}}
+   else{msg.textContent="Not a pair. Remember where they are.";setTimeout(()=>{a.classList.remove("up");b.classList.remove("up");lock=false},900)}};
+  g.appendChild(b)});
+ const nb=el("button","go","New round");nb.onclick=run;nb.style.marginTop="12px";s.appendChild(nb)}
+
+function quiz(s){
+ const all=pool(),qs=shuffle(all).slice(0,10);let i=0,score=0;
+ function show(){
+  s.innerHTML="";
+  if(i>=qs.length){const nb=saveBest("quiz-"+act,score,false);s.appendChild(el("div","win","You scored "+score+" out of "+qs.length+"."+(nb?" New best!":"")+" Best: "+best["quiz-"+act]));
+   const b=el("button","go","Play again");b.style.marginTop="12px";b.onclick=run;s.appendChild(b);return}
+  const q=qs[i];
+  const wrong=shuffle(all.filter(x=>x.sec!==q.sec)).map(x=>x.sec);const uniq=[...new Set(wrong)].slice(0,3);
+  const opts=shuffle([q.sec,...uniq]);
+  s.appendChild(el("div","stats","Question "+(i+1)+" of "+qs.length+"   Score: "+score));
+  s.appendChild(el("div","q",(act==="Mix"?"":"Under the "+act+", ")+"which section or part covers: "+q.rel+"?"));
+  const o=el("div","opts"),msg=el("div","msg");let done=false;
+  opts.forEach(t=>{const b=el("button",null,t);b.onclick=()=>{if(done)return;done=true;
+   if(t===q.sec){b.classList.add("right");score++;msg.textContent="Correct!"}else{b.classList.add("wrong");[...o.children].forEach(c=>{if(c.textContent===q.sec)c.classList.add("right")});msg.textContent="The answer is "+q.sec+"."}
+   const n=el("button","go",i===qs.length-1?"See score":"Next");n.style.marginTop="10px";n.onclick=()=>{i++;show()};msg.appendChild(el("br"));msg.appendChild(n)};o.appendChild(b)});
+  s.append(o,msg)}
+ show()}
+bars();run();
+</script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive Law Courses</title>
+  <style>
+    :root { --navy: #172b40; --blue: #315d7a; --paper: #f4f2ed; --ink: #192638; --muted: #657181; --line: #d8dde3; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 system-ui, Arial, sans-serif; }
+    header { background: var(--navy); color: #fff; padding: 44px 20px; text-align: center; }
+    .eyebrow { font-size: .75rem; letter-spacing: .16em; text-transform: uppercase; color: #bdd2e0; font-weight: 800; }
+    h1 { font: 700 clamp(2rem, 5vw, 3rem)/1.15 Georgia, serif; margin: .5rem 0; }
+    header p { color: #dce6ed; max-width: 640px; margin: .5rem auto 0; }
+    main { max-width: 920px; margin: 32px auto; padding: 0 16px 60px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 26px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 6px 20px #172b400a; transition: transform .15s, border-color .15s; }
+    .card:hover { transform: translateY(-3px); border-color: var(--blue); }
+    .tag { display: inline-block; background: #edf3f6; color: var(--blue); font-size: .75rem; font-weight: 800; padding: 4px 10px; border-radius: 99px; letter-spacing: .06em; text-transform: uppercase; width: fit-content; }
+    h2 { font: 700 1.45rem/1.25 Georgia, serif; color: var(--navy); margin: 14px 0 8px; }
+    p.desc { color: var(--muted); font-size: .95rem; margin: 0 0 22px; }
+    a.btn { display: inline-block; background: var(--navy); color: #fff; text-decoration: none; padding: 12px 18px; border-radius: 8px; font-weight: 700; text-align: center; }
+    a.btn:hover { background: var(--blue); }
+    a.btn.muted { background: #e8edf0; color: var(--muted); }
+    footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 20px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="eyebrow">Legal Pedagogy &amp; Interactive Case Labs</div>
+    <h1>Law Course Portal</h1>
+    <p>Self-paced statutory challenges, case simulations, and interactive courtroom exercises.</p>
+  </header>
+  <main>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="tag">4 Interactive Modules</span>
+          <h2>Interpretation of Statutes</h2>
+          <p class="desc">Explore incorporation by reference, Section 8 of the General Clauses Act, repeal savings clauses, and judicial canons through interactive labs and courtroom duels.</p>
+        </div>
+        <a class="btn" href="Interpretation-of-Statutes/index.html">Enter Course &rarr;</a>
+      </div>
+      <div class="card">
+        <div>
+          <span class="tag">3 Interactive Module</span>
+          <h2>Family Law - I</h2>
+          <p class="desc">Master matrimonial reliefs and bare-act provisions across HMA 1955, SMA 1954, IDA 1869, and ICMA 1872 through interactive tile drills and quizzes.</p>
+        </div>
+        <a class="btn" href="FamilyLaw-I/index.html">Enter Course &rarr;</a>
+      </div>
+    </div>
+  </main>
+  <footer>
+    <div style="font-weight:700; color:#172b40; margin-bottom:4px;">
+      Original Content &amp; Simulations by Ms. Indumathi S · Assistant Professor – II, <a href="https://www.sastra.edu/staffprofiles/schools/law.php" target="_blank" rel="noopener" style="color:#315d7a; text-decoration:underline;">School of Law, SASTRA</a>
+    </div>
+    <div>Based on original lecture notes &amp; course materials · <a href="mailto:indumathi@law.sastra.edu" style="color:#315d7a; text-decoration:none;">indumathi@law.sastra.edu</a></div>
+    <div style="margin-top:12px;">
+      <img src="https://visitor-badge.laobi.icu/badge?page_id=Indumathi-LawProf.Law-Courses" alt="Visitor Counter">
+    </div>
+  </footer>
+</body>
+</html>

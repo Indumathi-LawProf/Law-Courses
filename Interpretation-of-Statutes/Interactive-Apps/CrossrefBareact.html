@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Legislative Cross-Reference Lab | IOS</title>
+<style>
+:root{--navy:#172b40;--blue:#315d7a;--paper:#f4f2ed;--ink:#192638;--muted:#657181;--line:#d8dde3;--green:#176b45;--red:#9f352d;--pale:#edf3f6}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,Arial,sans-serif}
+header{background:var(--navy);color:#fff;padding:30px 18px}header .wrap,main,footer{max-width:920px;margin:auto}
+.eyebrow{font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:#bdd2e0;font-weight:800}
+h1{font:700 clamp(2rem,5vw,3.2rem)/1.08 Georgia,serif;margin:.45rem 0}
+header p{color:#dce6ed;margin:.5rem 0 0;max-width:720px}
+main{padding:22px 15px 55px}.top{display:flex;justify-content:space-between;gap:14px;align-items:center;color:var(--muted);font-size:.9rem;margin:0 0 12px}
+.track{height:8px;background:#dfe2e5;border-radius:20px;overflow:hidden;flex:1;max-width:360px}.fill{height:100%;background:#6d96ad;width:0;transition:width .25s}
+.card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:clamp(18px,4vw,29px);margin:14px 0;box-shadow:0 7px 24px #172b4009}
+.kicker{font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);font-weight:800}
+h2{font:700 clamp(1.45rem,3.2vw,2rem)/1.2 Georgia,serif;margin:.4rem 0 1rem;color:var(--navy)}
+h3{margin:1.1rem 0 .4rem;color:var(--blue)}.case{background:var(--pale);border-left:4px solid var(--blue);padding:14px 17px;border-radius:0 9px 9px 0}
+.muted{color:var(--muted)}.pill{display:inline-block;background:#edf1f4;color:#425367;border-radius:99px;padding:3px 9px;font-size:.77rem;font-weight:700;margin:2px}
+.question{font-weight:750;font-size:1.08rem;margin:18px 0 10px}
+.option{display:flex;gap:11px;border:1px solid var(--line);padding:12px 13px;border-radius:10px;margin:9px 0;cursor:pointer}
+.option:hover{background:#f5f8fa;border-color:#8ca5b5}.option input{margin-top:5px;accent-color:var(--blue)}
+button{background:var(--navy);color:white;border:0;border-radius:8px;padding:12px 18px;font-weight:750;cursor:pointer}
+button:hover{background:var(--blue)}button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:#e8edf0;color:var(--ink)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.feedback{display:none;padding:14px 16px;border-radius:10px;margin-top:15px}.good{display:block;background:#edf7f1;color:#164f37;border:1px solid #b8ddc7}.bad{display:block;background:#fbefed;color:#762b25;border:1px solid #e8c1bb}
+.hidden{display:none!important}.scoregrid{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}.scoregrid>div{background:#f0f3f5;padding:10px 14px;border-radius:9px;min-width:110px}.scoregrid b{display:block;font-size:1.3rem}
+a{color:#245b7b}.small{font-size:.88rem}footer{text-align:center;color:var(--muted);font-size:.82rem;padding:0 15px 28px}
+textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:9px;padding:12px;font:inherit}
+@media(max-width:560px){.top{flex-wrap:wrap}.track{order:3;max-width:none;flex-basis:100%}.actions button{flex:1}}
+</style>
+</head>
+<body>
+<a href="../index.html" style="position:fixed;top:14px;left:14px;z-index:9999;background:#fff;color:#172b40;padding:8px 14px;border-radius:8px;text-decoration:none;font:700 13px system-ui,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.22);">&larr; Back to Course</a>
+<header><div class="wrap">
+<div class="eyebrow">Interpretation of Statutes · Interactive case lab</div>
+<h1>Legislative Cross-Reference Lab</h1>
+<p>When one statute points to another, what happens when the referenced law is amended, repealed or replaced? Investigate five legal examples and solve a final mystery.</p>
+</div></header>
+<main>
+<div class="top"><span id="stage">Case briefing</span><div class="track"><div class="fill" id="fill"></div></div><span id="scoreTop">Score: 0 / 60</span></div>
+
+<section class="card" id="intro">
+<div class="kicker">Your role · Legislative research team</div>
+<h2>Mission briefing</h2>
+<div class="case">
+<p><b>Your task:</b> For each case, identify the way the later statute uses the earlier statute, predict the effect of amendment or repeal, and select the governing interpretative principle.</p>
+<p>You will encounter:</p>
+<ul>
+<li>Incorporation by reference (static incorporation)</li>
+<li>Reference or citation (often ambulatory)</li>
+<li>Repeal and re-enactment under Section 8, General Clauses Act, 1897</li>
+<li>Express savings provisions</li>
+<li>Judicially recognised qualifications and contextual interpretation</li>
+</ul>
+</div>
+<p><b>Scoring:</b> Five case levels and one final application problem. Each decision carries 10 marks.</p>
+<p class="small muted">Important: “Static” and “dynamic” are useful labels, not shortcuts. The statutory wording, context, purpose and any savings provision must be examined in each case.</p>
+<button onclick="begin()">ENTER THE LAB</button>
+</section>
+
+<section class="card hidden" id="game">
+<div class="kicker" id="level">Level 1 of 6</div>
+<h2 id="title"></h2>
+<div id="facts" class="case"></div>
+<p class="question" id="prompt"></p>
+<div id="choices"></div>
+<div id="feedback" class="feedback" aria-live="polite"></div>
+<div class="actions"><button id="submit" onclick="submitAnswer()">SUBMIT ANALYSIS</button><button id="next" class="hidden" onclick="next()">NEXT LEVEL</button></div>
+</section>
+
+<section class="card hidden" id="final">
+<div class="kicker">Lab report</div><h2>Investigation complete</h2>
+<div class="scoregrid"><div><span class="muted small">Your score</span><b id="scoreFinal">0 / 60</b></div><div><span class="muted small">Assessment</span><b id="grade">—</b></div></div>
+<p id="summary"></p>
+<h3>Reference guide: the principles</h3>
+<ul>
+<li><b>Incorporation:</b> where provisions are bodily adopted into the later statute, they ordinarily become part of it and subsequent changes to the source statute do not automatically alter the incorporated text. The recognised exceptions must also be considered.</li>
+<li><b>Reference / citation:</b> a general reference ordinarily points to the source law as amended from time to time, subject to statutory language and context.</li>
+<li><b>Section 8, General Clauses Act, 1897:</b> where a Central Act repeals and re-enacts a provision, references in another enactment or instrument are ordinarily read as references to the re-enacted provision, unless a different intention appears.</li>
+<li><b>Express savings:</b> a repealing statute may expressly protect other enactments in which the repealed law has been applied, incorporated or referred to.</li>
+</ul>
+<div class="case"><b>Final takeaway:</b> Do not classify a reference by label alone. Read the exact words, the structure and purpose of both enactments, the repealing statute, and any applicable General Clauses Act provision.</div>
+<h3>Primary and further reading</h3>
+<ul>
+<li><a href="https://indiankanoon.org/doc/1721191/" target="_blank" rel="noopener">State of Madhya Pradesh v. M.V. Narasimhan (1975)</a></li>
+<li><a href="https://indiankanoon.org/doc/838980/" target="_blank" rel="noopener">New Central Jute Mills Co. Ltd. v. Assistant Collector of Central Excise (1970)</a></li>
+<li><a href="https://indiankanoon.org/doc/634266/" target="_blank" rel="noopener">State through S.P., New Delhi v. Ratan Lal Arora (2004)</a></li>
+<li><a href="https://api.sci.gov.in/supremecourt/2022/40595/40595_2022_9_1501_62318_Judgement_15-Jul-2025.pdf" target="_blank" rel="noopener">Jaykishor Chaturvedi v. SEBI (Supreme Court, 15 July 2025)</a> — discussion of incorporation and reference, especially paragraphs 120–121.</li>
+<li><a href="https://www.indiacode.nic.in/" target="_blank" rel="noopener">India Code — official central legislation</a></li>
+</ul>
+<p class="small muted">Teaching note: The Special Marriage Act problem is framed as repeal plus an express savings clause, not as a conclusive example of static incorporation. Students should not conflate Section 4 of the 2018 repealing Act with the separate doctrine of incorporation.</p>
+<button onclick="restart()">RESTART THE LAB</button>
+</section>
+</main>
+<footer>IOS classroom activity · Static HTML · No student login, backend or external API</footer>
+
+<script>
+const levels=[
+{
+name:"Level 1 · The repealed reference",
+title:"Special Marriage Act, 1954 — Section 20",
+tags:["Repeal","Express savings","Reference"],
+facts:"Section 20 of the Special Marriage Act, 1954 refers to the Caste Disabilities Removal Act, 1850. The 1850 Act was later repealed by the Repealing and Amending (Second) Act, 2017 (Act 4 of 2018). Section 4 of the 2018 Act says the repeal shall not affect another enactment in which the repealed enactment has been applied, incorporated or referred to.",
+prompt:"A party argues that Section 20 SMA became inoperative the moment the 1850 Act was repealed. What is the strongest response?",
+options:["The argument is necessarily correct: repeal always destroys every reference.","The argument overlooks the express savings provision in Section 4 of the 2018 Act, which protects the referring enactment.","Section 20 was automatically amended to reproduce the whole 1850 Act."],
+answer:1,principle:"Express savings provision; effect of repeal on a statutory reference.",
+explain:"Section 4 expressly protects another enactment in which the repealed Act has been applied, incorporated or referred to. The issue is not solved by saying simply that the source Act has disappeared. Section 20 must still be read with Sections 19, 21 and 21A SMA."
+},
+{
+name:"Level 2 · The borrowed definition",
+title:"State of M.P. v. M.V. Narasimhan (1975)",
+tags:["Incorporation","Static rule","Exceptions"],
+facts:"Section 2 of the Prevention of Corruption Act, 1947 defined “public servant” by adopting the definition in Section 21 of the Indian Penal Code. Section 21 IPC was later amended to include additional categories. The Supreme Court considered whether those changes could affect the 1947 Act.",
+prompt:"What was the Court's approach to the later amendments to Section 21 IPC?",
+options:["The definition was treated as incorporated, but the Court recognised exceptions and applied the expanded meaning in the circumstances because the statutes were supplemental and a contrary result would make the Act unworkable.","Every later amendment to the IPC automatically applies to every statute mentioning the IPC.","Once a definition is borrowed, later amendments can never apply under any circumstances."],
+answer:0,principle:"Incorporation by reference and the M.V. Narasimhan exceptions.",
+explain:"The Court explained the general rule that an incorporated provision becomes an independent part of the later Act. It identified exceptions, including where the enactments are supplemental, in pari materia, where non-importation makes the later Act unworkable, or where the amendment is intended to apply. The case is a warning against applying the static rule mechanically."
+},
+{
+name:"Level 3 · Repeal and replacement",
+title:"New Central Jute Mills Co. Ltd. v. Assistant Collector (1970)",
+tags:["Section 8 GCA","Reference","Re-enactment"],
+facts:"Section 12 of the Central Excise and Salt Act, 1944 referred to the Sea Customs Act, 1878 and allowed specified provisions to be applied by notification. The Sea Customs Act was replaced by the Customs Act, 1962. The question was whether the later Customs Act could be read into the reference.",
+prompt:"Which principle did the Supreme Court apply to allow the reference to operate with the replacement legislation?",
+options:["The old provisions had been permanently incorporated and could never be replaced.","Section 8(1) of the General Clauses Act, 1897: a reference to a repealed and re-enacted provision is ordinarily read as a reference to the re-enacted provision, unless a different intention appears.","Repeal automatically invalidates every notification made under the earlier Act."],
+answer:1,principle:"Section 8, General Clauses Act, 1897; reference distinguished from incorporation.",
+explain:"The Court treated Section 12 as a reference, not as bodily incorporation of the Sea Customs provisions. Section 8 allowed the Customs Act, 1962 to be read in place of the repealed 1878 Act."
+},
+{
+name:"Level 4 · The unrevised cross-reference",
+title:"State through S.P., New Delhi v. Ratan Lal Arora (2004)",
+tags:["Section 8 GCA","Consequential reference","Re-enactment"],
+facts:"Section 18 of the Probation of Offenders Act, 1958 referred to the Prevention of Corruption Act, 1947. The 1947 Act was repealed and re-enacted as the Prevention of Corruption Act, 1988. The Probation Act had not been textually updated to name the 1988 Act.",
+prompt:"Does the absence of a consequential amendment to the Probation of Offenders Act necessarily mean its reference stops at the 1947 Act?",
+options:["Yes. Parliament must amend every cross-reference individually.","No. Section 8 of the General Clauses Act ordinarily treats the reference as one to the re-enacted legislation, unless a different intention appears.","Yes. A repealed statute can never be replaced for purposes of an earlier reference."],
+answer:1,principle:"Section 8 GCA applies to references to repealed and re-enacted enactments.",
+explain:"The Supreme Court relied on Section 8: unless a different intention appears, the reference to the repealed Act is construed as a reference to the re-enacted Act. The case concerned the continuing effect of Section 18 of the Probation of Offenders Act."
+},
+{
+name:"Level 5 · The modern synthesis",
+title:"Jaykishor Chaturvedi v. SEBI (2025)",
+tags:["Modern doctrine","Static vs ambulatory","Context"],
+facts:"In its judgment dated 15 July 2025, the Supreme Court revisited the distinction between legislation by incorporation and legislation by reference. It explained that incorporation ordinarily freezes the adopted provisions, while a general reference ordinarily takes account of amendments to the source law. The Court also emphasised that statutory language and context matter.",
+prompt:"Which statement best captures the Court's modern explanation?",
+options:["Every reference is static, regardless of wording or context.","Every incorporation is ambulatory and automatically adopts later amendments.","The distinction depends on the language and context: incorporation ordinarily fixes the borrowed text, while a general reference ordinarily tracks amendments, subject to interpretation of the particular statute."],
+answer:2,principle:"Contextual classification of referential legislation.",
+explain:"The Court restated the distinction and cautioned that courts must examine the language, context and statutory purpose. This is the level at which students should stop treating “static” and “dynamic” as automatic labels."
+},
+{
+name:"Final challenge · Apply without a label",
+title:"The Municipal Licensing Act — a new problem",
+tags:["Application","Unfamiliar facts","Reasoning"],
+facts:"A fictional Municipal Licensing Act, 2001 states: “For the purposes of this Act, the expression ‘public premises’ shall have the same meaning as assigned to it in Section 2 of the Public Premises Act, 1971.” In 2010, Parliament amends the 1971 Act and expands the definition. The 2001 Act is not amended. No special savings or updating provision is supplied in the problem.",
+prompt:"What should a careful interpreter do first?",
+options:["Immediately assume the 2010 amendment applies because all statutory references are dynamic.","Immediately assume the 2001 Act contains the frozen 1971 definition.","Examine the exact wording, statutory context and purpose to decide whether the later Act incorporated a fixed definition or made a general reference; do not decide by label alone."],
+answer:2,principle:"Method: classify the reference from text, context and purpose.",
+explain:"The words “shall have the same meaning as assigned to it in Section 2” may suggest adoption of a definition, but the conclusion requires contextual analysis. Students should explain why the language points towards incorporation or reference, and identify what further statutory context they would seek."
+}
+];
+let current=0,score=0,locked=false;
+const el=id=>document.getElementById(id);
+function begin(){el("intro").classList.add("hidden");el("game").classList.remove("hidden");render()}
+function render(){
+ locked=false;const q=levels[current];
+ el("level").textContent=q.name+" · "+(current+1)+" of "+levels.length;
+ el("title").textContent=q.title;
+ el("facts").innerHTML="<b>Case materials</b><br>"+q.facts+"<p>"+q.tags.map(t=>'<span class="pill">'+t+'</span>').join(" ")+"</p>";
+ el("prompt").textContent=q.prompt;
+ el("choices").innerHTML="";
+ q.options.forEach((o,i)=>{const label=document.createElement("label");label.className="option";const input=document.createElement("input");input.type="radio";input.name="choice";input.value=i;label.appendChild(input);label.appendChild(document.createTextNode(o));el("choices").appendChild(label)});
+ el("feedback").className="feedback";el("feedback").innerHTML="";
+ el("submit").classList.remove("hidden");el("next").classList.add("hidden");
+ el("fill").style.width=(current/levels.length*100)+"%";
+ el("stage").textContent="Level "+(current+1)+" of "+levels.length;
+ el("scoreTop").textContent="Score: "+score+" / 60";
+}
+function submitAnswer(){
+ if(locked)return;const chosen=document.querySelector('input[name="choice"]:checked');
+ if(!chosen){alert("Choose the strongest answer before submitting.");return}
+ locked=true;const q=levels[current],right=Number(chosen.value)===q.answer;if(right)score+=10;
+ document.querySelectorAll('input[name="choice"]').forEach(x=>x.disabled=true);
+ el("feedback").className="feedback "+(right?"good":"bad");
+ el("feedback").innerHTML="<b>"+(right?"Correct · 10 points":"Not quite · 0 points")+"</b><br><br><b>Principle:</b> "+q.principle+"<br><br>"+q.explain;
+ el("submit").classList.add("hidden");el("next").classList.remove("hidden");
+ el("next").textContent=current===levels.length-1?"VIEW LAB REPORT":"NEXT LEVEL";
+ el("scoreTop").textContent="Score: "+score+" / 60";
+}
+function next(){current++;if(current<levels.length)render();else finish()}
+function finish(){
+ el("game").classList.add("hidden");el("final").classList.remove("hidden");
+ el("fill").style.width="100%";el("stage").textContent="Completed";
+ el("scoreFinal").textContent=score+" / 60";
+ el("grade").textContent=score===60?"Excellent":score>=40?"Good progress":"Review required";
+ el("summary").textContent=score===60?"You distinguished incorporation, reference, repeal and savings with precision.":score>=40?"You have a working grasp of the doctrine. Revisit the explanations for the levels you missed.":"Re-read the explanations and focus on the difference between a borrowed provision and a general statutory reference.";
+}
+function restart(){current=0;score=0;el("final").classList.add("hidden");el("game").classList.remove("hidden");render()}
+</script>
+</body>
+</html>
