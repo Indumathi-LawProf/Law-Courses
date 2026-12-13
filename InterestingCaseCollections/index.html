@@ -4,46 +4,162 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Interesting Case Collections | Law Course Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@700;900&display=swap" rel="stylesheet" />
   <style>
-    :root { --navy: #142b44; --blue: #315d7a; --paper: #f6f4ef; --ink: #172b40; --muted: #657181; --line: #d8dde3; }
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: Georgia, serif; background: var(--paper); color: var(--ink); }
-    header { background: var(--navy); color: #fff; padding: 36px 24px; }
-    .container { max-width: 960px; margin: 0 auto; }
-    .back-link { color: #cbd5e1; text-decoration: none; font-family: system-ui, sans-serif; font-size: 14px; display: inline-block; }
-    .back-link:hover { color: #fff; text-decoration: underline; }
-    h1 { margin: 10px 0 6px; font-size: 36px; }
-    .subtitle { color: #cbd5e1; font-family: system-ui, sans-serif; margin: 0; }
-    main { padding: 32px 24px 60px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
-    .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 26px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 4px 14px rgba(20,43,68,0.05); text-decoration: none; color: inherit; transition: transform .15s, border-color .15s; }
-    .card:hover { transform: translateY(-3px); border-color: var(--blue); }
-    .tag { display: inline-block; background: #e8eef5; color: var(--navy); font-family: system-ui, sans-serif; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 12px; text-transform: uppercase; letter-spacing: 0.5px; width: fit-content; }
-    h2 { font-size: 1.4rem; color: var(--navy); margin: 12px 0 8px; }
-    p.desc { color: var(--muted); font-family: system-ui, sans-serif; font-size: 0.92rem; margin: 0 0 18px; line-height: 1.5; }
-    .card-action { font-family: system-ui, sans-serif; font-weight: 700; font-size: 0.9rem; color: var(--blue); }
+    :root {
+      --navy: #12263a;
+      --navy-light: #1e3a56;
+      --cream: #f4f1ea;
+      --white: #ffffff;
+      --slate: #52606d;
+      --border: #e2e8f0;
+      --badge-bg: #e6eef8;
+      --badge-text: #1e40af;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--cream);
+      color: var(--navy);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    header {
+      background-color: var(--navy);
+      color: var(--white);
+      padding: 2.5rem 1.5rem 2.75rem;
+    }
+
+    .header-inner {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .breadcrumb {
+      display: inline-block;
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-bottom: 0.75rem;
+      transition: color 0.15s ease;
+    }
+
+    .breadcrumb:hover {
+      color: var(--white);
+    }
+
+    header h1 {
+      font-family: 'Merriweather', Georgia, serif;
+      font-size: 2.15rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.4rem;
+    }
+
+    header p {
+      color: #cbd5e1;
+      font-size: 0.98rem;
+    }
+
+    main {
+      max-width: 900px;
+      margin: 2.25rem auto 4rem;
+      padding: 0 1.5rem;
+    }
+
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .category-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.75rem;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 4px 12px rgba(18, 38, 58, 0.05);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .category-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 24px rgba(18, 38, 58, 0.09);
+      border-color: #cbd5e1;
+    }
+
+    .badge {
+      display: inline-block;
+      align-self: flex-start;
+      background-color: var(--badge-bg);
+      color: var(--badge-text);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      margin-bottom: 0.9rem;
+    }
+
+    .category-card h2 {
+      font-family: 'Merriweather', Georgia, serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 0.5rem;
+    }
+
+    .category-card p {
+      font-size: 0.92rem;
+      color: var(--slate);
+      margin-bottom: 1.25rem;
+    }
+
+    .card-link {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--navy-light);
+    }
   </style>
 </head>
 <body>
+
   <header>
-    <div class="container">
-      <a class="back-link" href="../index.html">&larr; All Courses</a>
+    <div class="header-inner">
+      <a href="../index.html" class="breadcrumb">&larr; All Courses</a>
       <h1>Interesting Case Collections</h1>
-      <p class="subtitle">Select a legal subject to browse illustrated comic case studies.</p>
+      <p>Select a legal subject to browse illustrated comic case studies.</p>
     </div>
   </header>
 
-  <main class="container">
-    <div class="grid">
-      <a class="card" href="Forensics/index.html">
+  <main>
+    <div class="category-grid">
+      <a href="Forensics/index.html" class="category-card">
         <div>
-          <span class="tag">1 Case</span>
+          <span class="badge">Cases</span>
           <h2>Forensics</h2>
-          <p class="desc">Scientific evidence, DNA profiling, medical jurisprudence, and evidentiary gaps.</p>
+          <p>Scientific evidence, DNA profiling, medical jurisprudence, and evidentiary gaps.</p>
         </div>
-        <div class="card-action">Browse Forensics &rarr;</div>
+        <span class="card-link">Browse Forensics &rarr;</span>
       </a>
     </div>
   </main>
+
 </body>
 </html>

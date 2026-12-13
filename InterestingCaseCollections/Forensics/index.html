@@ -4,87 +4,336 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Forensics Cases | Interesting Case Collections</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@700;900&display=swap" rel="stylesheet" />
   <style>
-    :root { --navy: #142b44; --blue: #315d7a; --paper: #f6f4ef; --ink: #172b40; --line: #d8dde3; }
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: Georgia, serif; background: var(--paper); color: var(--ink); }
-    header { background: var(--navy); color: #fff; padding: 36px 24px; }
-    .container { max-width: 960px; margin: 0 auto; }
-    .back-link { color: #cbd5e1; text-decoration: none; font-family: system-ui, sans-serif; font-size: 14px; display: inline-block; }
-    .back-link:hover { color: #fff; text-decoration: underline; }
-    h1 { margin: 10px 0 6px; font-size: 36px; }
-    .subtitle { color: #cbd5e1; font-family: system-ui, sans-serif; margin: 0; }
-    main { padding: 32px 24px 60px; }
+    :root {
+      --navy: #12263a;
+      --navy-light: #1e3a56;
+      --cream: #f4f1ea;
+      --white: #ffffff;
+      --slate: #52606d;
+      --border: #e2e8f0;
+      --badge-bg: #e6eef8;
+      --badge-text: #1e40af;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--cream);
+      color: var(--navy);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* Header Banner */
+    header {
+      background-color: var(--navy);
+      color: var(--white);
+      padding: 2.5rem 1.5rem 2.75rem;
+    }
+
+    .header-inner {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .breadcrumb {
+      display: inline-block;
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-bottom: 0.75rem;
+      transition: color 0.15s ease;
+    }
+
+    .breadcrumb:hover {
+      color: var(--white);
+    }
+
+    header h1 {
+      font-family: 'Merriweather', Georgia, serif;
+      font-size: 2.15rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.4rem;
+    }
+
+    header p {
+      color: #cbd5e1;
+      font-size: 0.98rem;
+    }
+
+    /* Main Container */
+    main {
+      max-width: 900px;
+      margin: 2rem auto 4rem;
+      padding: 0 1.5rem;
+    }
 
     /* Compact Case List */
-    .case-list { display: flex; flex-direction: column; gap: 12px; }
-    .case-item { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 16px 22px; box-shadow: 0 2px 8px rgba(20,43,68,0.04); cursor: pointer; transition: transform .12s, border-color .12s; display: flex; justify-content: space-between; align-items: center; }
-    .case-item:hover { transform: translateX(4px); border-color: var(--blue); }
-    .case-title { font-size: 1.05rem; font-weight: 700; color: var(--navy); margin: 0; }
-    .arrow { font-family: system-ui, sans-serif; font-size: 1rem; color: var(--blue); font-weight: 700; }
+    .case-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
 
-    /* Back Button & Comic Viewer */
-    .nav-bar { margin-bottom: 18px; }
-    .nav-btn { background: #fff; border: 1px solid var(--line); color: var(--navy); padding: 8px 16px; border-radius: 8px; font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; }
-    .nav-btn:hover { background: #edf3f6; }
+    .case-row {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.15rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(18, 38, 58, 0.04);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
 
-    .viewer-box { background: #fff; border-radius: 14px; padding: 24px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
-    .viewer-title { font-size: 1.35rem; color: var(--navy); margin: 0 0 18px; }
-    .comic-strip { display: flex; flex-direction: column; gap: 16px; }
-    .comic-img { width: 100%; border-radius: 8px; border: 1px solid #e2e8f0; display: block; }
+    .case-row:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(18, 38, 58, 0.08);
+      border-color: #cbd5e1;
+    }
 
-    /* Judgment Link Footer */
-    .judgment-bar { margin-top: 20px; padding-top: 16px; border-top: 1px solid #e2e8f0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; font-family: system-ui, sans-serif; font-size: 13px; }
-    .citation-text { color: #475569; }
-    .judgment-btn { background: var(--navy); color: #fff; text-decoration: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; transition: background .15s; }
-    .judgment-btn:hover { background: var(--blue); }
+    .case-title {
+      font-family: 'Merriweather', Georgia, serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .case-arrow {
+      color: var(--navy-light);
+      font-weight: 600;
+      font-size: 1.1rem;
+      margin-left: 1rem;
+    }
+
+    /* Comic Viewer Section */
+    #viewer-view {
+      display: none;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--white);
+      color: var(--navy);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 1rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      transition: background-color 0.15s ease;
+    }
+
+    .back-btn:hover {
+      background-color: #f8fafc;
+    }
+
+    .viewer-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.75rem;
+      box-shadow: 0 4px 16px rgba(18, 38, 58, 0.06);
+    }
+
+    .viewer-header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .viewer-header h2 {
+      font-family: 'Merriweather', Georgia, serif;
+      font-size: 1.35rem;
+      color: var(--navy);
+    }
+
+    .comic-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .comic-stack img {
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+
+    /* Bottom Citation & Judgment Bar */
+    .citation-bar {
+      margin-top: 1.75rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .citation-text {
+      font-size: 0.9rem;
+      color: var(--slate);
+    }
+
+    .citation-text strong {
+      color: var(--navy);
+    }
+
+    .judgment-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background-color: var(--navy);
+      color: var(--white);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 0.65rem 1.15rem;
+      border-radius: 8px;
+      transition: background-color 0.15s ease;
+    }
+
+    .judgment-btn:hover {
+      background-color: var(--navy-light);
+    }
   </style>
 </head>
 <body>
+
   <header>
-    <div class="container">
-      <a class="back-link" href="../index.html">&larr; All Categories</a>
+    <div class="header-inner">
+      <a href="../index.html" class="breadcrumb">&larr; All Categories</a>
       <h1>Forensics Cases</h1>
-      <p class="subtitle">Scientific evidence, DNA profiling, medical jurisprudence, and evidentiary gaps.</p>
+      <p>Scientific evidence, DNA profiling, medical jurisprudence, and evidentiary gaps.</p>
     </div>
   </header>
 
-  <main class="container">
-    <!-- COMPACT LIST OF FORENSICS CASES -->
-    <div id="cases-list" class="case-list">
-      <div class="case-item" onclick="openCase('case-dhanraj')">
-        <h2 class="case-title">Dhanraj v. State of Rajasthan - 2026 INSC 958</h2>
-        <span class="arrow">&rarr;</span>
-      </div>
-    </div>
+  <main>
+    <!-- Case List View -->
+    <div id="list-view" class="case-list"></div>
 
-    <!-- DHANRAJ COMIC READER -->
-    <div id="case-dhanraj" style="display:none;">
-      <div class="nav-bar">
-        <button class="nav-btn" onclick="openCase('cases-list')">&larr; Back to Forensics Cases</button>
-      </div>
-      <div class="viewer-box">
-        <h2 class="viewer-title">Dhanraj v. State of Rajasthan - 2026 INSC 958</h2>
-        <div class="comic-strip">
-          <img class="comic-img" src="Dhanraj/Part1.jpeg" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='Dhanraj/Part1.jpg';}" alt="Dhanraj v. State of Rajasthan - Part 1" />
-          <img class="comic-img" src="Dhanraj/Part2.jpeg" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='Dhanraj/Part2.jpg';}" alt="Dhanraj v. State of Rajasthan - Part 2" />
-          <img class="comic-img" src="Dhanraj/Part3.jpeg" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='Dhanraj/Part3.jpg';}" alt="Dhanraj v. State of Rajasthan - Part 3" />
+    <!-- Comic Reader View -->
+    <div id="viewer-view">
+      <button class="back-btn" onclick="showList()">&larr; Back to Forensics Cases</button>
+      <div class="viewer-card">
+        <div class="viewer-header">
+          <h2 id="viewer-title"></h2>
         </div>
-
-        <div class="judgment-bar">
-          <span class="citation-text"><strong>Citation:</strong> Dhanraj v. State of Rajasthan, 2026 INSC 958 (7 Sept 2026)</span>
-          <a class="judgment-btn" href="https://indiankanoon.org/doc/39030013/" target="_blank" rel="noopener">Read Full Judgment on Indian Kanoon &nearr;</a>
+        <div id="comic-stack" class="comic-stack"></div>
+        <div class="citation-bar">
+          <div class="citation-text" id="viewer-citation"></div>
+          <a id="viewer-link" class="judgment-btn" href="#" target="_blank" rel="noopener noreferrer">
+            Read Full Judgment on Indian Kanoon &#8599;
+          </a>
         </div>
       </div>
     </div>
   </main>
 
   <script>
-    function openCase(id) {
-      document.getElementById('cases-list').style.display = (id === 'cases-list') ? 'flex' : 'none';
-      document.getElementById('case-dhanraj').style.display = (id === 'case-dhanraj') ? 'block' : 'none';
-      window.scrollTo(0, 0);
+    const CASES = [
+      {
+        id: "dhanraj",
+        title: "Dhanraj v. State of Rajasthan - 2026 INSC 958",
+        folder: "Dhanraj",
+        parts: 3,
+        citation: "Dhanraj v. State of Rajasthan, 2026 INSC 958 (7 Sept 2026)",
+        kanoonUrl: "https://indiankanoon.org/doc/12485404/"
+      },
+      {
+        id: "manimaran",
+        title: "R. Manimaran v. State of Tamil Nadu - 2026 INSC 946",
+        folder: "manimaran",
+        parts: 5,
+        citation: "R. Manimaran v. State of Tamil Nadu, 2026 INSC 946 (24 Aug 2026)",
+        kanoonUrl: "https://indiankanoon.org/doc/100598663/"
+      }
+    ];
+
+    const listView = document.getElementById("list-view");
+    const viewerView = document.getElementById("viewer-view");
+    const viewerTitle = document.getElementById("viewer-title");
+    const comicStack = document.getElementById("comic-stack");
+    const viewerCitation = document.getElementById("viewer-citation");
+    const viewerLink = document.getElementById("viewer-link");
+
+    function renderList() {
+      listView.innerHTML = "";
+      CASES.forEach((c) => {
+        const row = document.createElement("div");
+        row.className = "case-row";
+        row.innerHTML = `
+          <span class="case-title">${c.title}</span>
+          <span class="case-arrow">&rarr;</span>
+        `;
+        row.onclick = () => openCase(c);
+        listView.appendChild(row);
+      });
     }
+
+    function openCase(caseItem) {
+      viewerTitle.textContent = caseItem.title;
+      viewerCitation.innerHTML = `<strong>Citation:</strong> ${caseItem.citation}`;
+      viewerLink.href = caseItem.kanoonUrl;
+      comicStack.innerHTML = "";
+
+      for (let i = 1; i <= caseItem.parts; i++) {
+        const img = document.createElement("img");
+        img.alt = `${caseItem.title} - Part ${i}`;
+
+        const candidates = [
+          `${caseItem.folder}/Part${i}.jpeg`,
+          `${caseItem.folder}/part${i}.jpeg`,
+          `${caseItem.folder}/Part${i}.jpg`,
+          `${caseItem.folder}/part${i}.jpg`
+        ];
+        let attempt = 0;
+        img.src = candidates[attempt];
+        img.onerror = function () {
+          attempt++;
+          if (attempt < candidates.length) {
+            this.src = candidates[attempt];
+          } else {
+            this.onerror = null;
+          }
+        };
+
+        comicStack.appendChild(img);
+      }
+
+      listView.style.display = "none";
+      viewerView.style.display = "block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function showList() {
+      viewerView.style.display = "none";
+      listView.style.display = "flex";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    renderList();
   </script>
 </body>
 </html>
