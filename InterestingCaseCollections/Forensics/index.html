@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Forensics Cases | Interesting Case Collections</title>
+  <style>
+    :root { --navy: #142b44; --blue: #315d7a; --paper: #f6f4ef; --ink: #172b40; --line: #d8dde3; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Georgia, serif; background: var(--paper); color: var(--ink); }
+    header { background: var(--navy); color: #fff; padding: 36px 24px; }
+    .container { max-width: 960px; margin: 0 auto; }
+    .back-link { color: #cbd5e1; text-decoration: none; font-family: system-ui, sans-serif; font-size: 14px; display: inline-block; }
+    .back-link:hover { color: #fff; text-decoration: underline; }
+    h1 { margin: 10px 0 6px; font-size: 36px; }
+    .subtitle { color: #cbd5e1; font-family: system-ui, sans-serif; margin: 0; }
+    main { padding: 32px 24px 60px; }
+
+    /* Compact Case List */
+    .case-list { display: flex; flex-direction: column; gap: 12px; }
+    .case-item { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 16px 22px; box-shadow: 0 2px 8px rgba(20,43,68,0.04); cursor: pointer; transition: transform .12s, border-color .12s; display: flex; justify-content: space-between; align-items: center; }
+    .case-item:hover { transform: translateX(4px); border-color: var(--blue); }
+    .case-title { font-size: 1.05rem; font-weight: 700; color: var(--navy); margin: 0; }
+    .arrow { font-family: system-ui, sans-serif; font-size: 1rem; color: var(--blue); font-weight: 700; }
+
+    /* Back Button & Comic Viewer */
+    .nav-bar { margin-bottom: 18px; }
+    .nav-btn { background: #fff; border: 1px solid var(--line); color: var(--navy); padding: 8px 16px; border-radius: 8px; font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .nav-btn:hover { background: #edf3f6; }
+
+    .viewer-box { background: #fff; border-radius: 14px; padding: 24px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+    .viewer-title { font-size: 1.35rem; color: var(--navy); margin: 0 0 18px; }
+    .comic-strip { display: flex; flex-direction: column; gap: 16px; }
+    .comic-img { width: 100%; border-radius: 8px; border: 1px solid #e2e8f0; display: block; }
+
+    /* Judgment Link Footer */
+    .judgment-bar { margin-top: 20px; padding-top: 16px; border-top: 1px solid #e2e8f0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; font-family: system-ui, sans-serif; font-size: 13px; }
+    .citation-text { color: #475569; }
+    .judgment-btn { background: var(--navy); color: #fff; text-decoration: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; transition: background .15s; }
+    .judgment-btn:hover { background: var(--blue); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <a class="back-link" href="../index.html">&larr; All Categories</a>
+      <h1>Forensics Cases</h1>
+      <p class="subtitle">Scientific evidence, DNA profiling, medical jurisprudence, and evidentiary gaps.</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- COMPACT LIST OF FORENSICS CASES -->
+    <div id="cases-list" class="case-list">
+      <div class="case-item" onclick="openCase('case-dhanraj')">
+        <h2 class="case-title">Dhanraj v. State of Rajasthan - 2026 INSC 958</h2>
+        <span class="arrow">&rarr;</span>
+      </div>
+    </div>
+
+    <!-- DHANRAJ COMIC READER -->
+    <div id="case-dhanraj" style="display:none;">
+      <div class="nav-bar">
+        <button class="nav-btn" onclick="openCase('cases-list')">&larr; Back to Forensics Cases</button>
+      </div>
+      <div class="viewer-box">
+        <h2 class="viewer-title">Dhanraj v. State of Rajasthan - 2026 INSC 958</h2>
+        <div class="comic-strip">
+          <img class="comic-img" src="Dhanraj/Part1.jpeg" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='Dhanraj/Part1.jpg';}" alt="Dhanraj v. State of Rajasthan - Part 1" />
+          <img class="comic-img" src="Dhanraj/Part2.jpeg" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='Dhanraj/Part2.jpg';}" alt="Dhanraj v. State of Rajasthan - Part 2" />
+          <img class="comic-img" src="Dhanraj/Part3.jpeg" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='Dhanraj/Part3.jpg';}" alt="Dhanraj v. State of Rajasthan - Part 3" />
+        </div>
+
+        <div class="judgment-bar">
+          <span class="citation-text"><strong>Citation:</strong> Dhanraj v. State of Rajasthan, 2026 INSC 958 (7 Sept 2026)</span>
+          <a class="judgment-btn" href="https://indiankanoon.org/doc/39030013/" target="_blank" rel="noopener">Read Full Judgment on Indian Kanoon &nearr;</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function openCase(id) {
+      document.getElementById('cases-list').style.display = (id === 'cases-list') ? 'flex' : 'none';
+      document.getElementById('case-dhanraj').style.display = (id === 'case-dhanraj') ? 'block' : 'none';
+      window.scrollTo(0, 0);
+    }
+  </script>
+</body>
+</html>
