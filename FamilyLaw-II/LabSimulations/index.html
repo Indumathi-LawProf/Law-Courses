@@ -1,0 +1,2657 @@
+<!DOCTYPE html>
+<html lang="en"><head><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3.5-flash-lite","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025","gemini-3-flash-preview","gemini-3.8-flash"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Intestate Succession Visual Lab | Family Law - II</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Merriweather:wght@700;900&amp;display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #12263a;
+      --navy-mid: #1e3a56;
+      --cream: #f4f1ea;
+      --white: #ffffff;
+      --slate: #52606d;
+      --slate-light: #7b8794;
+      --border: #dce3ec;
+      --gold: #d97706;
+      --gold-dark: #92400e;
+      --gold-bg: #fef3c7;
+      --blue: #1e40af;
+      --blue-bg: #e0e7ff;
+      --green: #166534;
+      --green-bg: #dcfce7;
+      --red: #991b1b;
+      --red-bg: #fee2e2;
+      --purple: #6b21a8;
+      --purple-bg: #f3e8ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--cream);
+      color: var(--navy);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, var(--navy) 0%, #0d1d2d 100%);
+      color: var(--white);
+      padding: 1.75rem 1.5rem 2rem;
+      border-bottom: 4px solid var(--gold);
+    }
+
+    .header-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+    }
+
+    .header-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .breadcrumb {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 600;
+      transition: color 0.15s ease;
+    }
+
+    .breadcrumb:hover {
+      color: var(--white);
+    }
+
+    .copy-code-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fde68a;
+      border: 1px solid rgba(253, 230, 138, 0.4);
+      border-radius: 8px;
+      padding: 0.48rem 0.9rem;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .copy-code-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+      color: var(--white);
+      border-color: #fde68a;
+    }
+
+    .copy-code-btn.copied {
+      background: #166534;
+      color: #dcfce7;
+      border-color: #4ade80;
+    }
+
+    header h1 {
+      font-family: 'Merriweather', Georgia, serif;
+      font-size: clamp(1.55rem, 3.2vw, 2.2rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.4rem;
+    }
+
+    header p {
+      color: #cbd5e1;
+      font-size: 0.95rem;
+      max-width: 820px;
+    }
+
+    /* Navigation Tabs */
+    .nav-bar {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 2px 8px rgba(18, 38, 58, 0.05);
+    }
+
+    .nav-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0.55rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 0.55rem 0.95rem;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--slate);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      background: #f1f5f9;
+      color: var(--navy);
+    }
+
+    .tab-btn.active {
+      background: var(--navy);
+      color: var(--white);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1140px;
+      margin: 1.75rem auto 4rem;
+      padding: 0 1.5rem;
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: clamp(1.25rem, 2.5vw, 2rem);
+      box-shadow: 0 4px 16px rgba(18, 38, 58, 0.05);
+      margin-bottom: 1.5rem;
+    }
+
+    .card h2 {
+      font-family: 'Merriweather', Georgia, serif;
+      font-size: 1.38rem;
+      color: var(--navy);
+      margin-bottom: 0.35rem;
+    }
+
+    .subtitle {
+      color: var(--slate);
+      font-size: 0.94rem;
+      margin-bottom: 1.25rem;
+    }
+
+    /* Control Strip */
+    .control-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.2rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .control-label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--slate);
+      margin-bottom: 0.55rem;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .choice-btn {
+      background: var(--white);
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 0.52rem 0.92rem;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--navy);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .choice-btn:hover {
+      border-color: var(--navy);
+      background: #f1f5f9;
+    }
+
+    .choice-btn.active {
+      background: var(--navy);
+      color: var(--white);
+      border-color: var(--navy);
+    }
+
+    /* Interactive Tree Canvas */
+    .tree-canvas {
+      background: linear-gradient(180deg, #fafbfc 0%, #f4f7fa 100%);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.35rem 0.85rem;
+      width: 100%;
+    }
+
+    .tree-hint {
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--navy-mid);
+      background: #e6eef8;
+      border: 1px dashed #93c5fd;
+      border-radius: 8px;
+      padding: 0.45rem 0.75rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .tree-level {
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      gap: clamp(0.5rem, 1.5vw, 1.15rem);
+      flex-wrap: wrap;
+    }
+
+    .connector-v {
+      width: 2px;
+      height: 20px;
+      background: #94a3b8;
+      margin: 0 auto;
+    }
+
+    .connector-bar {
+      width: 56%;
+      max-width: 390px;
+      height: 2px;
+      background: #94a3b8;
+      margin: 0 auto 12px;
+    }
+
+    .node {
+      border-radius: 10px;
+      padding: 0.7rem 0.75rem;
+      text-align: center;
+      min-width: 112px;
+      max-width: 220px;
+      flex: 1 1 130px;
+      border: 1.5px solid #cbd5e1;
+      background: var(--white);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .node.clickable {
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .node.clickable:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(18, 38, 58, 0.1);
+    }
+
+    .node.root {
+      background: var(--navy);
+      color: var(--white);
+      border-color: var(--navy);
+      max-width: 250px;
+    }
+
+    .node.alive {
+      border-color: #16a34a;
+      background: #f0fdf4;
+    }
+
+    .node.deceased {
+      border-style: dashed;
+      border-color: #dc2626;
+      background: #fef2f2;
+    }
+
+    .node.excluded {
+      opacity: 0.6;
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+    }
+
+    .node-role {
+      font-size: 0.66rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--slate);
+      margin-bottom: 0.18rem;
+    }
+
+    .node.root .node-role {
+      color: #93c5fd;
+    }
+
+    .node.deceased .node-role {
+      color: var(--red);
+    }
+
+    .node-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 0.18rem;
+    }
+
+    .node-status {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--green);
+      margin-bottom: 0.35rem;
+    }
+
+    .node.deceased .node-status {
+      color: var(--red);
+    }
+
+    .node.excluded .node-status {
+      color: var(--slate);
+    }
+
+    .toggle-tag {
+      display: inline-block;
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--slate);
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 0.1rem 0.5rem;
+      margin: 0 auto 0.35rem;
+    }
+
+    .share-pill {
+      display: inline-block;
+      margin: 0 auto;
+      padding: 0.24rem 0.62rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: var(--blue-bg);
+      color: var(--blue);
+      border: 1px solid #bfdbfe;
+    }
+
+    .node.root .share-pill {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fde68a;
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .node.deceased .share-pill {
+      background: var(--red-bg);
+      color: var(--red);
+      border-color: #fecaca;
+    }
+
+    .node.excluded .share-pill {
+      background: #e2e8f0;
+      color: #475569;
+      border-color: #cbd5e1;
+    }
+
+    /* Branch Sub-Container */
+    .branch-group {
+      flex: 1 1 240px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: rgba(241, 245, 249, 0.72);
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 0.75rem 0.6rem;
+    }
+
+    .sub-children {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.45rem;
+      width: 100%;
+      margin-top: 0.55rem;
+    }
+
+    .sub-children .node {
+      min-width: 88px;
+      flex: 1 1 88px;
+      padding: 0.52rem 0.45rem;
+    }
+
+    /* Animated Estate Share Bar */
+    .share-bar-wrapper {
+      margin-top: 1.25rem;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.15rem;
+    }
+
+    .share-bar-title {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--slate);
+      margin-bottom: 0.6rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .share-bar-track {
+      width: 100%;
+      height: 34px;
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      background: #e2e8f0;
+      border: 1px solid #cbd5e1;
+    }
+
+    .share-segment {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--white);
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      padding: 0 0.4rem;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      border-right: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .share-segment:last-child {
+      border-right: none;
+    }
+
+    .seg-color-0 { background: #1e3a56; }
+    .seg-color-1 { background: #1e40af; }
+    .seg-color-2 { background: #0f766e; }
+    .seg-color-3 { background: #b45309; }
+    .seg-color-4 { background: #6b21a8; }
+
+    .share-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      margin-top: 0.65rem;
+      font-size: 0.82rem;
+      color: var(--navy);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-weight: 600;
+    }
+
+    .legend-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    /* Side-by-Side Comparison Grid */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .compare-col {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.15rem;
+      background: var(--white);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .statute-tag {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.28rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.6rem;
+    }
+
+    .tag-hsa {
+      background: var(--gold-bg);
+      color: var(--gold-dark);
+    }
+
+    .tag-isa {
+      background: var(--blue-bg);
+      color: var(--blue);
+    }
+
+    .compare-col h3 {
+      font-family: 'Merriweather', Georgia, serif;
+      font-size: 1.02rem;
+      margin-bottom: 0.85rem;
+      color: var(--navy);
+    }
+
+    /* Statutory Callout Box */
+    .rule-callout {
+      margin-top: 1.25rem;
+      background: #f8fafc;
+      border-left: 4px solid var(--navy);
+      border-radius: 0 10px 10px 0;
+      padding: 1.05rem 1.25rem;
+    }
+
+    .rule-badge {
+      display: inline-block;
+      background: var(--navy);
+      color: var(--white);
+      font-size: 0.69rem;
+      font-weight: 800;
+      padding: 0.22rem 0.55rem;
+      border-radius: 4px;
+      margin-bottom: 0.45rem;
+      letter-spacing: 0.05em;
+    }
+
+    .rule-callout h4 {
+      font-size: 0.98rem;
+      color: var(--navy);
+      margin-bottom: 0.35rem;
+    }
+
+    .rule-callout p {
+      font-size: 0.91rem;
+      color: #334155;
+    }
+
+    /* Quiz Styling */
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.75rem;
+      margin-top: 1.15rem;
+    }
+
+    .quiz-opt {
+      background: var(--white);
+      border: 1.5px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 0.85rem 1rem;
+      text-align: left;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--navy);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .quiz-opt:hover:not(:disabled) {
+      border-color: var(--navy);
+      background: #f8fafc;
+    }
+
+    .quiz-opt.correct {
+      background: var(--green-bg);
+      border-color: #16a34a;
+      color: var(--green);
+    }
+
+    .quiz-opt.wrong {
+      background: var(--red-bg);
+      border-color: #dc2626;
+      color: var(--red);
+    }
+
+    .quiz-feedback {
+      margin-top: 1rem;
+      padding: 1rem 1.2rem;
+      border-radius: 9px;
+      font-size: 0.92rem;
+      display: none;
+    }
+
+    .quiz-feedback.show {
+      display: block;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--slate);
+      font-size: 0.82rem;
+      padding-bottom: 2.5rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="header-top-row">
+        <a href="../index.html" class="breadcrumb" target="_blank" rel="noopener noreferrer">← Back to Family Law - II</a>
+              </div>
+      <h1>Intestate Succession Visual Lab</h1>
+      <p>Master <em>Per Capita</em> vs. <em>Per Stirpes</em> distribution across the Hindu Succession Act, 1956 (Secs. 8–10) and the Indian Succession Act, 1925 (Christian Law, Secs. 33–48).</p>
+    </div>
+  </header>
+
+  <nav class="nav-bar" aria-label="Lab Modules">
+    <div class="nav-inner">
+      <button class="tab-btn active" onclick="switchTab(0)">1. Per Capita vs. Per Stirpes Sandbox</button>
+      <button class="tab-btn" onclick="switchTab(1)">2. Christian Law (ISA 1925: Secs. 33–48)</button>
+      <button class="tab-btn" onclick="switchTab(2)">3. HSA 1956 vs. ISA 1925 (Exam Traps)</button>
+      <button class="tab-btn" onclick="switchTab(3)">4. Spot the Share (Interactive Drill)</button>
+    </div>
+  </nav>
+
+  <main>
+    <!-- =========================================================
+         TAB 1: PER CAPITA VS PER STIRPES INTERACTIVE SANDBOX
+    ========================================================= -->
+    <section id="tab-0" class="panel active">
+      <div class="card">
+        <h2>1. Per Capita vs. Per Stirpes Sandbox</h2>
+        <p class="subtitle">Click directly on <strong>Son A</strong>, <strong>Daughter B</strong>, or the <strong>Grandchildren</strong> in the family tree below to toggle them between <em>Surviving</em> and <em>Predeceased</em>, and switch between <strong>Per Stirpes</strong> and <strong>Per Capita</strong> rules.</p>
+
+        <div class="control-box">
+          <div class="control-row">
+            <div>
+              <span class="control-label">Distribution Principle</span>
+              <div class="btn-group">
+                <button id="sb-mode-stirpes" class="choice-btn" onclick="setSandboxMode('stirpes')">Per Stirpes (Representation by Branch)</button>
+                <button id="sb-mode-capita" class="choice-btn active" onclick="setSandboxMode('capita')">Per Capita (Equal Division by Head)</button>
+              </div>
+            </div>
+            <div>
+              <span class="control-label">Quick Presets</span>
+              <div class="btn-group">
+                <button class="choice-btn" onclick="applySandboxPreset('bothAlive')">Both Children Alive</button>
+                <button class="choice-btn" onclick="applySandboxPreset('oneDead')">Daughter B Predeceased</button>
+                <button class="choice-btn" onclick="applySandboxPreset('bothDead')">All Children Predeceased</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tree-canvas">
+          <div class="tree-hint">👆 Interactive Tree: Click any family member card below to toggle Alive / Predeceased!</div>
+          <div id="sb-tree">
+        <div class="tree-level">
+          <div class="node root">
+            <div class="node-role">Intestate</div>
+            <div class="node-name">P (Deceased)</div>
+            <div class="share-pill">Estate = 1</div>
+          </div>
+        </div>
+        <div class="connector-v"></div>
+        <div class="connector-bar"></div>
+        <div class="tree-level">
+          <!-- Branch A -->
+          <div class="branch-group">
+            <div class="node clickable alive" style="width:100%;" onclick="toggleHeir('sonA')">
+              <span class="toggle-tag">Click to Toggle</span>
+              <div class="node-role">Child 1 (Branch A)</div>
+              <div class="node-name">Son A</div>
+              <div class="node-status">Surviving</div>
+              <div class="share-pill">1/2</div>
+            </div>
+            <div class="sub-children">
+              <div class="node clickable excluded" onclick="toggleHeir('gc1')">
+                <span class="toggle-tag">Toggle</span>
+                <div class="node-role">Grandchild</div>
+                <div class="node-name">GC 1</div>
+                <div class="node-status">Parent Alive</div>
+                <div class="share-pill">0</div>
+              </div>
+              <div class="node clickable excluded" onclick="toggleHeir('gc2')">
+                <span class="toggle-tag">Toggle</span>
+                <div class="node-role">Grandchild</div>
+                <div class="node-name">GC 2</div>
+                <div class="node-status">Parent Alive</div>
+                <div class="share-pill">0</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Branch B -->
+          <div class="branch-group">
+            <div class="node clickable deceased" style="width:100%;" onclick="toggleHeir('daughterB')">
+              <span class="toggle-tag">Click to Toggle</span>
+              <div class="node-role">Child 2 (Branch B)</div>
+              <div class="node-name">Daughter B</div>
+              <div class="node-status">Predeceased</div>
+              <div class="share-pill">No Share</div>
+            </div>
+            <div class="sub-children">
+              <div class="node clickable alive" onclick="toggleHeir('gc3')">
+                <span class="toggle-tag">Toggle</span>
+                <div class="node-role">Grandchild</div>
+                <div class="node-name">GC 3</div>
+                <div class="node-status">Surviving</div>
+                <div class="share-pill">1/2</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+          <div id="sb-bar-area" class="share-bar-wrapper">
+        <div class="share-bar-title">
+          <span>Proportional Estate Allocation (Total = 100%)</span>
+          <span>Live Share Breakdown</span>
+        </div>
+        <div class="share-bar-track">
+        <div class="share-segment seg-color-0" style="width: 50%;" title="Son A: 1/2 (50.0%)">
+          Son A (1/2)
+        </div>
+      
+        <div class="share-segment seg-color-1" style="width: 50%;" title="GC 3: 1/2 (50.0%)">
+          GC 3 (1/2)
+        </div>
+      </div>
+        <div class="share-legend">
+        <span class="legend-item">
+          <span class="legend-dot seg-color-0"></span>
+          Son A: <strong>1/2</strong> (50.0%)
+        </span>
+      
+        <span class="legend-item">
+          <span class="legend-dot seg-color-1"></span>
+          GC 3: <strong>1/2</strong> (50.0%)
+        </span>
+      </div>
+      </div>
+        </div>
+
+        <div id="sb-rule" class="rule-callout">
+          <span class="rule-badge">PER CAPITA (EQUAL DIVISION BY HEADCOUNT)</span>
+          <h4>Head-Count Division Across Eligible Claimants (2 Active Heads)</h4>
+          <p>Under <strong>Per Capita</strong>, branch boundaries are ignored and each eligible living claimant takes an equal individual slice (<strong>1/2</strong>). In Indian statutory law, <strong>ISA Section 38</strong> applies this exact rule when <em>all</em> children are predeceased and only grandchildren survive in equal degree—whereas the <strong>HSA 1956</strong> keeps <em>per stirpes</em> branches even then!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         TAB 2: CHRISTIAN LAW (ISA 1925: SECS 33-48)
+    ========================================================= -->
+    <section id="tab-1" class="panel">
+      <div class="card">
+        <h2>2. Christian Intestate Succession (Indian Succession Act, 1925)</h2>
+        <p class="subtitle">Select any statutory rule below to inspect its illustrated family tree, animated estate bar, and exact Bare Act principle.</p>
+
+        <div class="control-box">
+          <span class="control-label">Select ISA 1925 Statutory Rule</span>
+          <div class="btn-group" id="isa-btns">
+            <button class="choice-btn active" onclick="renderISA(0)">Sec. 33(a): Widow + Issue</button>
+            <button class="choice-btn" onclick="renderISA(1)">Sec. 33(b): Widow + Kindred</button>
+            <button class="choice-btn" onclick="renderISA(2)">Sec. 38: All Children Predeceased (Per Capita)</button>
+            <button class="choice-btn" onclick="renderISA(3)">Sec. 40: Mixed Degrees (Per Stirpes)</button>
+            <button class="choice-btn" onclick="renderISA(4)">Secs. 43–45: Mother + Siblings</button>
+          </div>
+        </div>
+
+        <div class="tree-canvas">
+          <div id="isa-tree">
+          <div class="tree-level">
+            <div class="node root">
+              <div class="node-role">Christian Intestate</div>
+              <div class="node-name">P (Deceased)</div>
+              <div class="share-pill">Estate = 1</div>
+            </div>
+          </div>
+          <div class="connector-v"></div>
+          <div class="connector-bar"></div>
+          <div class="tree-level">
+            <div class="node alive">
+              <div class="node-role">Spouse</div>
+              <div class="node-name">Widow W</div>
+              <div class="node-status">Sec. 33(a) Fixed</div>
+              <div class="share-pill">1/3</div>
+            </div>
+            <div class="node alive">
+              <div class="node-role">Child 1</div>
+              <div class="node-name">Son A</div>
+              <div class="node-status">Surviving</div>
+              <div class="share-pill">1/3 (Half of 2/3)</div>
+            </div>
+            <div class="node alive">
+              <div class="node-role">Child 2</div>
+              <div class="node-name">Daughter B</div>
+              <div class="node-status">Surviving</div>
+              <div class="share-pill">1/3 (Half of 2/3)</div>
+            </div>
+          </div>
+        </div>
+          <div id="isa-bar-area" class="share-bar-wrapper">
+        <div class="share-bar-title">
+          <span>Proportional Estate Allocation (Total = 100%)</span>
+          <span>Live Share Breakdown</span>
+        </div>
+        <div class="share-bar-track">
+        <div class="share-segment seg-color-0" style="width: 33.33%;" title="Widow W: 1/3 (33.3%)">
+          Widow W (1/3)
+        </div>
+      
+        <div class="share-segment seg-color-1" style="width: 33.33%;" title="Son A: 1/3 (33.3%)">
+          Son A (1/3)
+        </div>
+      
+        <div class="share-segment seg-color-2" style="width: 33.34%;" title="Daughter B: 1/3 (33.3%)">
+          Daughter B (1/3)
+        </div>
+      </div>
+        <div class="share-legend">
+        <span class="legend-item">
+          <span class="legend-dot seg-color-0"></span>
+          Widow W: <strong>1/3</strong> (33.3%)
+        </span>
+      
+        <span class="legend-item">
+          <span class="legend-dot seg-color-1"></span>
+          Son A: <strong>1/3</strong> (33.3%)
+        </span>
+      
+        <span class="legend-item">
+          <span class="legend-dot seg-color-2"></span>
+          Daughter B: <strong>1/3</strong> (33.3%)
+        </span>
+      </div>
+      </div>
+        </div>
+        <div id="isa-rule" class="rule-callout">
+        <span class="rule-badge">ISA SECTION 33(a)</span>
+        <h4>Widow + Lineal Descendants (1/3 to Widow, 2/3 to Descendants)</h4>
+        <p>Under Section 33(a) of the Indian Succession Act, 1925, where a Christian intestate leaves a widow and lineal descendants, the widow takes a fixed <strong>1/3 share</strong>, and the remaining <strong>2/3</strong> is divided among the lineal descendants (here, 1/3 each to Son A and Daughter B).</p>
+      </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         TAB 3: HSA 1956 VS ISA 1925 (EXAM TRAPS)
+    ========================================================= -->
+    <section id="tab-2" class="panel">
+      <div class="card">
+        <h2>3. The Classic Exam Trap: HSA 1956 vs. ISA 1925</h2>
+        <p class="subtitle">Compare how the <strong>exact same family tree</strong> is divided under Hindu Law versus Christian Law. Select a scenario below to see where the two statutes diverge.</p>
+
+        <div class="control-box">
+          <span class="control-label">Select Comparative Scenario</span>
+          <div class="btn-group" id="cmp-btns">
+            <button class="choice-btn active" onclick="renderCompare(0)">1. All Children Predeceased (Grandchildren Alone)</button>
+            <button class="choice-btn" onclick="renderCompare(1)">2. One Child Alive + One Predeceased Branch</button>
+            <button class="choice-btn" onclick="renderCompare(2)">3. Predeceased Son Leaves Widow + 2 Children</button>
+          </div>
+        </div>
+
+        <div class="compare-grid">
+          <div class="compare-col">
+            <span class="statute-tag tag-hsa">Hindu Succession Act, 1956</span>
+            <h3 id="cmp-hsa-title">Sec. 10, Rule 3 → Per Stirpes (1/4, 1/4, 1/2)</h3>
+            <div id="cmp-hsa-tree" class="tree-canvas" style="flex:1;">
+          <div class="tree-level">
+            <div class="node root"><div class="node-name">Hindu Intestate P</div></div>
+          </div>
+          <div class="connector-v"></div>
+          <div class="tree-level">
+            <div class="branch-group">
+              <div class="node deceased" style="width:100%;"><div class="node-name">Son A (Dead: 1/2)</div></div>
+              <div class="sub-children">
+                <div class="node alive"><div class="node-name">GC 1</div><div class="share-pill">1/4</div></div>
+                <div class="node alive"><div class="node-name">GC 2</div><div class="share-pill">1/4</div></div>
+              </div>
+            </div>
+            <div class="branch-group">
+              <div class="node deceased" style="width:100%;"><div class="node-name">Daughter B (Dead: 1/2)</div></div>
+              <div class="sub-children">
+                <div class="node alive"><div class="node-name">GC 3</div><div class="share-pill">1/2</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+          </div>
+          <div class="compare-col">
+            <span class="statute-tag tag-isa">Indian Succession Act, 1925 (Christian)</span>
+            <h3 id="cmp-isa-title">Sec. 38 → Per Capita (1/3, 1/3, 1/3)</h3>
+            <div id="cmp-isa-tree" class="tree-canvas" style="flex:1;">
+          <div class="tree-level">
+            <div class="node root"><div class="node-name">Christian Intestate P</div></div>
+          </div>
+          <div class="connector-v"></div>
+          <div class="tree-level">
+            <div class="branch-group">
+              <div class="node deceased" style="width:100%;"><div class="node-name">Son A (Dead)</div></div>
+              <div class="sub-children">
+                <div class="node alive"><div class="node-name">GC 1</div><div class="share-pill">1/3</div></div>
+                <div class="node alive"><div class="node-name">GC 2</div><div class="share-pill">1/3</div></div>
+              </div>
+            </div>
+            <div class="branch-group">
+              <div class="node deceased" style="width:100%;"><div class="node-name">Daughter B (Dead)</div></div>
+              <div class="sub-children">
+                <div class="node alive"><div class="node-name">GC 3</div><div class="share-pill">1/3</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+          </div>
+        </div>
+
+        <div id="cmp-rule" class="rule-callout">
+        <span class="rule-badge">MAJOR STATUTORY DIVERGENCE</span>
+        <h4>All Children Predeceased: HSA Keeps Branches, ISA Flattens to Heads</h4>
+        <p>Under <strong>HSA Sec. 10 Rule 3</strong>, grandchildren always take <em>per stirpes</em> through their deceased parent's branch (so Daughter B's sole child GC 3 gets <strong>1/2</strong>). Under <strong>ISA Sec. 38</strong>, because all surviving lineal descendants are grandchildren (equal degree), all three divide equally <em>per capita</em> (<strong>1/3 each</strong>).</p>
+      </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         TAB 4: SPOT THE SHARE (INTERACTIVE DRILL)
+    ========================================================= -->
+    <section id="tab-3" class="panel">
+      <div class="card">
+        <h2>4. Spot the Share: Interactive Family Tree Drill</h2>
+        <p class="subtitle">Examine the visual family tree and select the exact fractional share for the highlighted heir.</p>
+
+        <div class="control-box">
+          <div class="control-row">
+            <div>
+              <span id="quiz-progress" class="control-label" style="margin-bottom:0.2rem;">Question 1 of 5</span>
+              <span id="quiz-score" style="font-size:0.86rem; font-weight:700; color:var(--navy);">Score: 0 / 5</span>
+            </div>
+            <div class="btn-group">
+              <button class="choice-btn" onclick="prevQuiz()">← Previous</button>
+              <button class="choice-btn" onclick="nextQuiz()">Next Question →</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="quiz-tree" class="tree-canvas">
+          <div class="tree-level"><div class="node root"><div class="node-name">Christian Intestate P</div></div></div>
+          <div class="connector-v"></div>
+          <div class="tree-level">
+            <div class="node alive"><div class="node-name">Widow W</div><div class="share-pill">Sec. 33(a)</div></div>
+            <div class="node alive" style="border-width:3px; border-color:#1e40af;"><div class="node-name">Son S1 (?)</div></div>
+            <div class="node alive"><div class="node-name">Son S2</div></div>
+          </div>
+        </div>
+        <h3 id="quiz-prompt" style="margin-top:1.25rem; font-size:1.05rem;">A Christian man dies intestate leaving his Widow (W) and two surviving sons (S1, S2). What is S1's share under ISA 1925?</h3>
+        <div id="quiz-options" class="quiz-options"><button class="quiz-opt">1/3 of the estate</button><button class="quiz-opt">1/2 of the estate</button><button class="quiz-opt">1/4 of the estate</button><button class="quiz-opt">2/3 of the estate</button></div>
+        <div id="quiz-feedback" class="quiz-feedback"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Academic Interactive Lab • Designed for Indian Family Law Pedagogy (HSA 1956 &amp; ISA 1925)
+  </footer>
+
+  <script>
+    /* =========================================================================
+       UTILITY: COPY FULL HTML TO CLIPBOARD
+    ========================================================================= */
+    function copyFullHtml() {
+      const fullSource = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const btn = document.getElementById('copy-html-btn');
+
+      const textarea = document.createElement('textarea');
+      textarea.value = fullSource;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+
+      try {
+        document.execCommand('copy');
+        btn.classList.add('copied');
+        btn.innerHTML = '&#10004; Copied! Paste into index.html';
+        setTimeout(() => {
+          btn.classList.remove('copied');
+          btn.innerHTML = '&#128203; Copy Full HTML Code';
+        }, 3000);
+      } catch (err) {
+        btn.textContent = 'Copy Failed — Press Ctrl+U';
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+
+    /* =========================================================================
+       TAB NAVIGATION
+    ========================================================================= */
+    function switchTab(idx) {
+      document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+      document.querySelectorAll('.panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+    }
+
+    /* =========================================================================
+       HELPER: RENDER ANIMATED PROPORTIONAL SHARE BAR
+    ========================================================================= */
+    function renderShareBar(containerId, segments) {
+      const container = document.getElementById(containerId);
+      const activeSegments = segments.filter(s => s.pct > 0);
+
+      const barHtml = activeSegments.map((s, idx) => `
+        <div class="share-segment seg-color-${idx % 5}" style="width: ${s.pct}%;" title="${s.label}: ${s.fraction} (${s.pct.toFixed(1)}%)">
+          ${s.pct >= 12 ? `${s.label} (${s.fraction})` : s.fraction}
+        </div>
+      `).join('');
+
+      const legendHtml = activeSegments.map((s, idx) => `
+        <span class="legend-item">
+          <span class="legend-dot seg-color-${idx % 5}"></span>
+          ${s.label}: <strong>${s.fraction}</strong> (${s.pct.toFixed(1)}%)
+        </span>
+      `).join('');
+
+      container.innerHTML = `
+        <div class="share-bar-title">
+          <span>Proportional Estate Allocation (Total = 100%)</span>
+          <span>Live Share Breakdown</span>
+        </div>
+        <div class="share-bar-track">${barHtml}</div>
+        <div class="share-legend">${legendHtml}</div>
+      `;
+    }
+
+    /* =========================================================================
+       TAB 1: INTERACTIVE CLICK-TO-TOGGLE SANDBOX
+    ========================================================================= */
+    const sbState = {
+      mode: 'stirpes', // 'stirpes' | 'capita'
+      sonA: true,
+      daughterB: false,
+      gc1: true,
+      gc2: true,
+      gc3: true
+    };
+
+    function setSandboxMode(mode) {
+      sbState.mode = mode;
+      document.getElementById('sb-mode-stirpes').classList.toggle('active', mode === 'stirpes');
+      document.getElementById('sb-mode-capita').classList.toggle('active', mode === 'capita');
+      renderSandbox();
+    }
+
+    function toggleHeir(key) {
+      sbState[key] = !sbState[key];
+      renderSandbox();
+    }
+
+    function applySandboxPreset(preset) {
+      if (preset === 'bothAlive') {
+        sbState.sonA = true;
+        sbState.daughterB = true;
+        sbState.gc1 = true;
+        sbState.gc2 = true;
+        sbState.gc3 = true;
+      } else if (preset === 'oneDead') {
+        sbState.sonA = true;
+        sbState.daughterB = false;
+        sbState.gc1 = true;
+        sbState.gc2 = true;
+        sbState.gc3 = true;
+      } else if (preset === 'bothDead') {
+        sbState.sonA = false;
+        sbState.daughterB = false;
+        sbState.gc1 = true;
+        sbState.gc2 = true;
+        sbState.gc3 = true;
+      }
+      renderSandbox();
+    }
+
+    function gcd(a, b) {
+      return b === 0 ? a : gcd(b, a % b);
+    }
+
+    function formatFrac(num, den) {
+      if (num === 0) return '0';
+      const g = gcd(num, den);
+      const n = num / g;
+      const d = den / g;
+      return d === 1 ? `${n}` : `${n}/${d}`;
+    }
+
+    function renderSandbox() {
+      // Determine eligible claimants in Branch A and Branch B
+      const branchAClaimants = [];
+      if (sbState.sonA) {
+        branchAClaimants.push({ id: 'sonA', label: 'Son A' });
+      } else {
+        if (sbState.gc1) branchAClaimants.push({ id: 'gc1', label: 'GC 1' });
+        if (sbState.gc2) branchAClaimants.push({ id: 'gc2', label: 'GC 2' });
+      }
+
+      const branchBClaimants = [];
+      if (sbState.daughterB) {
+        branchBClaimants.push({ id: 'daughterB', label: 'Daughter B' });
+      } else {
+        if (sbState.gc3) branchBClaimants.push({ id: 'gc3', label: 'GC 3' });
+      }
+
+      const shares = {
+        sonA: { num: 0, den: 1, text: '0' },
+        gc1: { num: 0, den: 1, text: '0' },
+        gc2: { num: 0, den: 1, text: '0' },
+        daughterB: { num: 0, den: 1, text: '0' },
+        gc3: { num: 0, den: 1, text: '0' }
+      };
+
+      const activeBranches = (branchAClaimants.length > 0 ? 1 : 0) + (branchBClaimants.length > 0 ? 1 : 0);
+      const allLivingHeirs = [...branchAClaimants, ...branchBClaimants];
+
+      if (activeBranches > 0) {
+        if (sbState.mode === 'stirpes') {
+          if (branchAClaimants.length > 0) {
+            const denA = activeBranches * branchAClaimants.length;
+            branchAClaimants.forEach(c => {
+              shares[c.id] = { num: 1, den: denA, text: formatFrac(1, denA) };
+            });
+          }
+          if (branchBClaimants.length > 0) {
+            const denB = activeBranches * branchBClaimants.length;
+            branchBClaimants.forEach(c => {
+              shares[c.id] = { num: 1, den: denB, text: formatFrac(1, denB) };
+            });
+          }
+        } else {
+          const totalHeads = allLivingHeirs.length;
+          allLivingHeirs.forEach(c => {
+            shares[c.id] = { num: 1, den: totalHeads, text: formatFrac(1, totalHeads) };
+          });
+        }
+      }
+
+      // Render Tree
+      const treeEl = document.getElementById('sb-tree');
+      treeEl.innerHTML = `
+        <div class="tree-level">
+          <div class="node root">
+            <div class="node-role">Intestate</div>
+            <div class="node-name">P (Deceased)</div>
+            <div class="share-pill">Estate = 1</div>
+          </div>
+        </div>
+        <div class="connector-v"></div>
+        <div class="connector-bar"></div>
+        <div class="tree-level">
+          <!-- Branch A -->
+          <div class="branch-group">
+            <div class="node clickable ${sbState.sonA ? 'alive' : 'deceased'}" style="width:100%;" onclick="toggleHeir('sonA')">
+              <span class="toggle-tag">Click to Toggle</span>
+              <div class="node-role">Child 1 (Branch A)</div>
+              <div class="node-name">Son A</div>
+              <div class="node-status">${sbState.sonA ? 'Surviving' : 'Predeceased'}</div>
+              <div class="share-pill">${sbState.sonA ? shares.sonA.text : (branchAClaimants.length > 0 && sbState.mode === 'stirpes' ? `Branch = ${formatFrac(1, activeBranches)}` : 'No Share')}</div>
+            </div>
+            <div class="sub-children">
+              <div class="node clickable ${!sbState.gc1 ? 'deceased' : (sbState.sonA ? 'excluded' : 'alive')}" onclick="toggleHeir('gc1')">
+                <span class="toggle-tag">Toggle</span>
+                <div class="node-role">Grandchild</div>
+                <div class="node-name">GC 1</div>
+                <div class="node-status">${!sbState.gc1 ? 'Predeceased' : (sbState.sonA ? 'Parent Alive' : 'Surviving')}</div>
+                <div class="share-pill">${shares.gc1.text}</div>
+              </div>
+              <div class="node clickable ${!sbState.gc2 ? 'deceased' : (sbState.sonA ? 'excluded' : 'alive')}" onclick="toggleHeir('gc2')">
+                <span class="toggle-tag">Toggle</span>
+                <div class="node-role">Grandchild</div>
+                <div class="node-name">GC 2</div>
+                <div class="node-status">${!sbState.gc2 ? 'Predeceased' : (sbState.sonA ? 'Parent Alive' : 'Surviving')}</div>
+                <div class="share-pill">${shares.gc2.text}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Branch B -->
+          <div class="branch-group">
+            <div class="node clickable ${sbState.daughterB ? 'alive' : 'deceased'}" style="width:100%;" onclick="toggleHeir('daughterB')">
+              <span class="toggle-tag">Click to Toggle</span>
+              <div class="node-role">Child 2 (Branch B)</div>
+              <div class="node-name">Daughter B</div>
+              <div class="node-status">${sbState.daughterB ? 'Surviving' : 'Predeceased'}</div>
+              <div class="share-pill">${sbState.daughterB ? shares.daughterB.text : (branchBClaimants.length > 0 && sbState.mode === 'stirpes' ? `Branch = ${formatFrac(1, activeBranches)}` : 'No Share')}</div>
+            </div>
+            <div class="sub-children">
+              <div class="node clickable ${!sbState.gc3 ? 'deceased' : (sbState.daughterB ? 'excluded' : 'alive')}" onclick="toggleHeir('gc3')">
+                <span class="toggle-tag">Toggle</span>
+                <div class="node-role">Grandchild</div>
+                <div class="node-name">GC 3</div>
+                <div class="node-status">${!sbState.gc3 ? 'Predeceased' : (sbState.daughterB ? 'Parent Alive' : 'Surviving')}</div>
+                <div class="share-pill">${shares.gc3.text}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Render Animated Bar
+      const segments = allLivingHeirs.map(c => {
+        const s = shares[c.id];
+        return {
+          label: c.label,
+          fraction: s.text,
+          pct: (s.num / s.den) * 100
+        };
+      });
+
+      if (segments.length === 0) {
+        document.getElementById('sb-bar-area').innerHTML = `
+          <div class="share-bar-title"><span>No Surviving Lineal Descendants in Tree</span></div>
+          <p style="font-size:0.85rem; color:var(--slate);">Toggle at least one child or grandchild back to <strong>Surviving</strong> to view the estate split.</p>
+        `;
+      } else {
+        renderShareBar('sb-bar-area', segments);
+      }
+
+      // Update Statutory Callout
+      const ruleEl = document.getElementById('sb-rule');
+      if (sbState.mode === 'stirpes') {
+        ruleEl.innerHTML = `
+          <span class="rule-badge">PER STIRPES (REPRESENTATION BY STOCK / BRANCH)</span>
+          <h4>Branch Representation Governs (HSA Sec. 10 Rule 3 &amp; ISA Sec. 40)</h4>
+          <p>Under <strong>Per Stirpes</strong>, the estate is first divided at the root (child) level into <strong>${activeBranches} active branch${activeBranches === 1 ? '' : 'es'}</strong>. If a child is alive, they take their entire branch share and exclude their own children. If a child is predeceased, their surviving children step into their shoes and divide <em>only that parent's branch</em> equally.</p>
+        `;
+      } else {
+        ruleEl.innerHTML = `
+          <span class="rule-badge">PER CAPITA (EQUAL DIVISION BY HEADCOUNT)</span>
+          <h4>Head-Count Division Across Eligible Claimants (${allLivingHeirs.length} Active Head${allLivingHeirs.length === 1 ? '' : 's'})</h4>
+          <p>Under <strong>Per Capita</strong>, branch boundaries are ignored and each eligible living claimant takes an equal individual slice (<strong>1/${allLivingHeirs.length || 1}</strong>). In Indian statutory law, <strong>ISA Section 38</strong> applies this exact rule when <em>all</em> children are predeceased and only grandchildren survive in equal degree—whereas the <strong>HSA 1956</strong> keeps <em>per stirpes</em> branches even then!</p>
+        `;
+      }
+    }
+
+    /* =========================================================================
+       TAB 2: CHRISTIAN LAW (ISA 1925: SECS 33-48)
+    ========================================================================= */
+    const ISA_CASES = [
+      {
+        badge: "ISA SECTION 33(a)",
+        title: "Widow + Lineal Descendants (1/3 to Widow, 2/3 to Descendants)",
+        desc: "Under Section 33(a) of the Indian Succession Act, 1925, where a Christian intestate leaves a widow and lineal descendants, the widow takes a fixed <strong>1/3 share</strong>, and the remaining <strong>2/3</strong> is divided among the lineal descendants (here, 1/3 each to Son A and Daughter B).",
+        segments: [
+          { label: "Widow W", fraction: "1/3", pct: 33.33 },
+          { label: "Son A", fraction: "1/3", pct: 33.33 },
+          { label: "Daughter B", fraction: "1/3", pct: 33.34 }
+        ],
+        html: `
+          <div class="tree-level">
+            <div class="node root">
+              <div class="node-role">Christian Intestate</div>
+              <div class="node-name">P (Deceased)</div>
+              <div class="share-pill">Estate = 1</div>
+            </div>
+          </div>
+          <div class="connector-v"></div>
+          <div class="connector-bar"></div>
+          <div class="tree-level">
+            <div class="node alive">
+              <div class="node-role">Spouse</div>
+              <div class="node-name">Widow W</div>
+              <div class="node-status">Sec. 33(a) Fixed</div>
+              <div class="share-pill">1/3</div>
+            </div>
+            <div class="node alive">
+              <div class="node-role">Child 1</div>
+              <div class="node-name">Son A</div>
+              <div class="node-status">Surviving</div>
+              <div class="share-pill">1/3 (Half of 2/3)</div>
+            </div>
+            <div class="node alive">
+              <div class="node-role">Child 2</div>
+              <div class="node-name">Daughter B</div>
+              <div class="node-status">Surviving</div>
+              <div class="share-pill">1/3 (Half of 2/3)</div>
+            </div>
+          </div>
+        `
+      },
+      {
+        badge: "ISA SECTION 33(b) & SECTION 42",
+        title: "Widow + Kindred Only (No Lineal Descendants)",
+        desc: "Under Section 33(b), if the intestate leaves a widow and kindred (no lineal descendants), the widow takes <strong>1/2</strong>. Under Section 42, if the intestate's <strong>Father</strong> is living, the Father takes the entire remaining <strong>1/2</strong> to the exclusion of the mother and siblings.",
+        segments: [
+          { label: "Widow W", fraction: "1/2", pct: 50 },
+          { label: "Father F", fraction: "1/2", pct: 50 }
+        ],
+        html: `
+          <div class="tree-level">
+            <div class="node root">
+              <div class="node-role">Christian Intestate</div>
+              <div class="node-name">P (No Children)</div>
+              <div class="share-pill">Estate = 1</div>
+            </div>
+          </div>
+          <div class="connector-v"></div>
+          <div class="connector-bar"></div>
+          <div class="tree-level">
+            <div class="node alive">
+              <div class="node-role">Spouse</div>
+              <div class="node-name">Widow W</div>
+              <div class="node-status">Sec. 33(b)</div>
+              <div class="share-pill">1/2</div>
+            </div>
+            <div class="node alive">
+              <div class="node-role">Kindred</div>
+              <div class="node-name">Father F</div>
+              <div class="node-status">Sec. 42</div>
+              <div class="share-pill">1/2</div>
+            </div>
+            <div class="node excluded">
+              <div class="node-role">Kindred</div>
+              <div class="node-name">Mother &amp; Brother</div>
+              <div class="node-status">Excluded by Father</div>
+              <div class="share-pill">0</div>
+            </div>
+          </div>
+        `
+      },
+      {
+        badge: "ISA SECTION 38",
+        title: "All Children Predeceased — Grandchildren Alone Take Per Capita!",
+        desc: "Crucial ISA Rule (Section 38): When <strong>no child of the intestate is alive</strong>, and only grandchildren survive, the grandchildren do <strong>NOT</strong> take <em>per stirpes</em>! Because all surviving descendants stand in the exact same degree (grandchildren), they share equally <strong>per capita (1/3 each)</strong>.",
+        segments: [
+          { label: "GC 1", fraction: "1/3", pct: 33.33 },
+          { label: "GC 2", fraction: "1/3", pct: 33.33 },
+          { label: "GC 3", fraction: "1/3", pct: 33.34 }
+        ],
+        html: `
+          <div class="tree-level">
+            <div class="node root">
+              <div class="node-role">Christian Intestate</div>
+              <div class="node-name">P (No Widow)</div>
+              <div class="share-pill">Estate = 1</div>
+            </div>
+          </div>
+          <div class="connector-v"></div>
+          <div class="connector-bar"></div>
+          <div class="tree-level">
+            <div class="branch-group">
+              <div class="node deceased" style="width:100%;">
+                <div class="node-role">Child 1</div>
+                <div class="node-name">Son A</div>
+                <div class="node-status">Predeceased</div>
+              </div>
+              <div class="sub-children">
+                <div class="node alive">
+                  <div class="node-role">Grandchild</div>
+                  <div class="node-name">GC 1</div>
+                  <div class="share-pill">1/3</div>
+                </div>
+                <div class="node alive">
+                  <div class="node-role">Grandchild</div>
+                  <div class="node-name">GC 2</div>
+                  <div class="share-pill">1/3</div>
+                </div>
+              </div>
+            </div>
+            <div class="branch-group">
+              <div class="node deceased" style="width:100%;">
+                <div class="node-role">Child 2</div>
+                <div class="node-name">Daughter B</div>
+                <div class="node-status">Predeceased</div>
+              </div>
+              <div class="sub-children">
+                <div class="node alive">
+                  <div class="node-role">Grandchild</div>
+                  <div class="node-name">GC 3</div>
+                  <div class="share-pill">1/3</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        badge: "ISA SECTION 40",
+        title: "Mixed Degrees of Lineal Descendants (Per Stirpes)",
+        desc: "Under Section 40, whenever lineal descendants stand in <strong>different degrees</strong> (here, surviving Son A in Degree 1 alongside grandchildren GC 1 &amp; GC 2 in Degree 2), distribution shifts to <strong>per stirpes</strong>: Son A takes <strong>1/2</strong>, and Daughter B's <strong>1/2</strong> is split between GC 1 and GC 2 (<strong>1/4 each</strong>).",
+        segments: [
+          { label: "Son A", fraction: "1/2", pct: 50 },
+          { label: "GC 1", fraction: "1/4", pct: 25 },
+          { label: "GC 2", fraction: "1/4", pct: 25 }
+        ],
+        html: `
+          <div class="tree-level">
+            <div class="node root">
+              <div class="node-role">Christian Intestate</div>
+              <div class="node-name">P (No Widow)</div>
+              <div class="share-pill">Estate = 1</div>
+            </div>
+          </div>
+          <div class="connector-v"></div>
+          <div class="connector-bar"></div>
+          <div class="tree-level">
+            <div class="node alive">
+              <div class="node-role">Degree 1</div>
+              <div class="node-name">Son A</div>
+              <div class="node-status">Surviving</div>
+              <div class="share-pill">1/2</div>
+            </div>
+            <div class="branch-group">
+              <div class="node deceased" style="width:100%;">
+                <div class="node-role">Degree 1 (Branch)</div>
+                <div class="node-name">Daughter B</div>
+                <div class="node-status">Predeceased (1/2)</div>
+              </div>
+              <div class="sub-children">
+                <div class="node alive">
+                  <div class="node-role">Degree 2</div>
+                  <div class="node-name">GC 1</div>
+                  <div class="share-pill">1/4</div>
+                </div>
+                <div class="node alive">
+                  <div class="node-role">Degree 2</div>
+                  <div class="node-name">GC 2</div>
+                  <div class="share-pill">1/4</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        badge: "ISA SECTIONS 43, 44 & 45",
+        title: "Father Dead: Mother, Surviving Siblings & Predeceased Sibling's Child",
+        desc: "Under Sections 43&ndash;45, if the intestate leaves no lineal descendants and the Father is dead, the <strong>Mother</strong>, each living <strong>Brother/Sister</strong>, and the <strong>children of any predeceased Brother/Sister</strong> (representing their parent <em>per stirpes</em>) share equally.",
+        segments: [
+          { label: "Mother M", fraction: "1/3", pct: 33.33 },
+          { label: "Sister S", fraction: "1/3", pct: 33.33 },
+          { label: "Nephew N 1", fraction: "1/3", pct: 33.34 }
+        ],
+        html: `
+          <div class="tree-level">
+            <div class="node root">
+              <div class="node-role">Christian Intestate</div>
+              <div class="node-name">P (Unmarried, Father Dead)</div>
+              <div class="share-pill">Estate = 1</div>
+            </div>
+          </div>
+          <div class="connector-v"></div>
+          <div class="connector-bar"></div>
+          <div class="tree-level">
+            <div class="node alive">
+              <div class="node-role">Sec. 43</div>
+              <div class="node-name">Mother M</div>
+              <div class="node-status">Surviving</div>
+              <div class="share-pill">1/3</div>
+            </div>
+            <div class="node alive">
+              <div class="node-role">Sec. 43</div>
+              <div class="node-name">Sister S</div>
+              <div class="node-status">Surviving</div>
+              <div class="share-pill">1/3</div>
+            </div>
+            <div class="branch-group">
+              <div class="node deceased" style="width:100%;">
+                <div class="node-role">Sec. 44 Branch</div>
+                <div class="node-name">Brother B</div>
+                <div class="node-status">Predeceased</div>
+              </div>
+              <div class="sub-children">
+                <div class="node alive">
+                  <div class="node-role">Nephew</div>
+                  <div class="node-name">N 1</div>
+                  <div class="share-pill">1/3</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      }
+    ];
+
+    function renderISA(idx) {
+      document.querySelectorAll('#isa-btns .choice-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+      const item = ISA_CASES[idx];
+      document.getElementById('isa-tree').innerHTML = item.html;
+      renderShareBar('isa-bar-area', item.segments);
+      document.getElementById('isa-rule').innerHTML = `
+        <span class="rule-badge">${item.badge}</span>
+        <h4>${item.title}</h4>
+        <p>${item.desc}</p>
+      `;
+    }
+
+    /* =========================================================================
+       TAB 3: HSA 1956 VS ISA 1925 SIDE-BY-SIDE COMPARISON
+    ========================================================================= */
+    const COMPARE_CASES = [
+      {
+        hsaTitle: "Sec. 10, Rule 3 &rarr; Per Stirpes (1/4, 1/4, 1/2)",
+        isaTitle: "Sec. 38 &rarr; Per Capita (1/3, 1/3, 1/3)",
+        takeawayBadge: "MAJOR STATUTORY DIVERGENCE",
+        takeawayTitle: "All Children Predeceased: HSA Keeps Branches, ISA Flattens to Heads",
+        takeawayText: "Under <strong>HSA Sec. 10 Rule 3</strong>, grandchildren always take <em>per stirpes</em> through their deceased parent's branch (so Daughter B's sole child GC 3 gets <strong>1/2</strong>). Under <strong>ISA Sec. 38</strong>, because all surviving lineal descendants are grandchildren (equal degree), all three divide equally <em>per capita</em> (<strong>1/3 each</strong>).",
+        hsaHtml: `
+          <div class="tree-level">
+            <div class="node root"><div class="node-name">Hindu Intestate P</div></div>
+          </div>
+          <div class="connector-v"></div>
+          <div class="tree-level">
+            <div class="branch-group">
+              <div class="node deceased" style="width:100%;"><div class="node-name">Son A (Dead: 1/2)</div></div>
+              <div class="sub-children">
+                <div class="node alive"><div class="node-name">GC 1</div><div class="share-pill">1/4</div></div>
+                <div class="node alive"><div class="node-name">GC 2</div><div class="share-pill">1/4</div></div>
+              </div>
+            </div>
+            <div class="branch-group">
+              <div class="node deceased" style="width:100%;"><div class="node-name">Daughter B (Dead: 1/2)</div></div>
+              <div class="sub-children">
+                <div class="node alive"><div class="node-name">GC 3</div><div class="share-pill">1/2</div></div>
+              </div>
+            </div>
+          </div>
+        `,
+        isaHtml: `
+          <div class="tree-level">
+            <div class="node root"><div class="node-name">Christian Intestate P</div></div>
+          </div>
+          <div class="connector-v"></div>
+          <div class="tree-level">
+            <div class="branch-group">
+              <div class="node deceased" style="width:100%;"><div class="node-name">Son A (Dead)</div></div>
+              <div class="sub-children">
+                <div class="node alive"><div class="node-name">GC 1</div><div class="share-pill">1/3</div></div>
+                <div class="node alive"><div class="node-name">GC 2</div><div class="share-pill">1/3</div></div>
+              </div>
+            </div>
+            <div class="branch-group">
+              <div class="node deceased" style="width:100%;"><div class="node-name">Daughter B (Dead)</div></div>
+              <div class="sub-children">
+                <div class="node alive"><div class="node-name">GC 3</div><div class="share-pill">1/3</div></div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        hsaTitle: "Sec. 10, Rules 2 &amp; 3 &rarr; Per Stirpes",
+        isaTitle: "Sec. 40 &rarr; Per Stirpes (Identical Result!)",
+        takeawayBadge: "HSA SEC. 10 vs. ISA SEC. 40",
+        takeawayTitle: "Both Statutes Converge on Mixed Generations",
+        takeawayText: "When at least one child survives (Son A) alongside children of a predeceased child (Daughter B), <strong>both statutes produce identical shares</strong>: Son A takes <strong>1/2</strong>, and Daughter B's <strong>1/2</strong> is divided equally between GC 1 and GC 2 (<strong>1/4 each</strong>).",
+        hsaHtml: `
+          <div class="tree-level">
+            <div class="node root"><div class="node-name">Hindu Intestate P</div></div>
+          </div>
+          <div class="connector-v"></div>
+          <div class="tree-level">
+            <div class="node alive"><div class="node-name">Son A</div><div class="node-status">Surviving</div><div class="share-pill">1/2</div></div>
+            <div class="branch-group">
+              <div class="node deceased" style="width:100%;"><div class="node-name">Daughter B (Dead: 1/2)</div></div>
+              <div class="sub-children">
+                <div class="node alive"><div class="node-name">GC 1</div><div class="share-pill">1/4</div></div>
+                <div class="node alive"><div class="node-name">GC 2</div><div class="share-pill">1/4</div></div>
+              </div>
+            </div>
+          </div>
+        `,
+        isaHtml: `
+          <div class="tree-level">
+            <div class="node root"><div class="node-name">Christian Intestate P</div></div>
+          </div>
+          <div class="connector-v"></div>
+          <div class="tree-level">
+            <div class="node alive"><div class="node-name">Son A</div><div class="node-status">Surviving</div><div class="share-pill">1/2</div></div>
+            <div class="branch-group">
+              <div class="node deceased" style="width:100%;"><div class="node-name">Daughter B (Dead: 1/2)</div></div>
+              <div class="sub-children">
+                <div class="node alive"><div class="node-name">GC 1</div><div class="share-pill">1/4</div></div>
+                <div class="node alive"><div class="node-name">GC 2</div><div class="share-pill">1/4</div></div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        hsaTitle: "Sec. 10, Rule 4 &rarr; Predeceased Son's Widow Shares!",
+        isaTitle: "Sec. 40 &rarr; Only Lineal Descendants Share",
+        takeawayBadge: "DAUGHTER-IN-LAW TRAP",
+        takeawayTitle: "Predeceased Son's Widow is a Class I Heir under HSA, Not under ISA",
+        takeawayText: "Under <strong>HSA Sec. 10 Rule 4</strong>, the widow of a predeceased son is a Class I heir and splits his 1/2 branch equally with his two children (<strong>1/6 each</strong>). Under <strong>ISA Sec. 40</strong>, only lineal descendants represent a predeceased child—so Son A's widow takes <strong>0</strong> and his two children take <strong>1/4 each</strong>.",
+        hsaHtml: `
+          <div class="tree-level">
+            <div class="node root"><div class="node-name">Hindu Intestate P</div></div>
+          </div>
+          <div class="connector-v"></div>
+          <div class="tree-level">
+            <div class="node alive"><div class="node-name">Daughter B</div><div class="share-pill">1/2</div></div>
+            <div class="branch-group">
+              <div class="node deceased" style="width:100%;"><div class="node-name">Son A (Dead: 1/2)</div></div>
+              <div class="sub-children">
+                <div class="node alive"><div class="node-role">Son's Widow</div><div class="node-name">SW</div><div class="share-pill">1/6</div></div>
+                <div class="node alive"><div class="node-name">GC 1</div><div class="share-pill">1/6</div></div>
+                <div class="node alive"><div class="node-name">GC 2</div><div class="share-pill">1/6</div></div>
+              </div>
+            </div>
+          </div>
+        `,
+        isaHtml: `
+          <div class="tree-level">
+            <div class="node root"><div class="node-name">Christian Intestate P</div></div>
+          </div>
+          <div class="connector-v"></div>
+          <div class="tree-level">
+            <div class="node alive"><div class="node-name">Daughter B</div><div class="share-pill">1/2</div></div>
+            <div class="branch-group">
+              <div class="node deceased" style="width:100%;"><div class="node-name">Son A (Dead: 1/2)</div></div>
+              <div class="sub-children">
+                <div class="node excluded"><div class="node-role">Son's Widow</div><div class="node-name">SW</div><div class="share-pill">0</div></div>
+                <div class="node alive"><div class="node-name">GC 1</div><div class="share-pill">1/4</div></div>
+                <div class="node alive"><div class="node-name">GC 2</div><div class="share-pill">1/4</div></div>
+              </div>
+            </div>
+          </div>
+        `
+      }
+    ];
+
+    function renderCompare(idx) {
+      document.querySelectorAll('#cmp-btns .choice-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+      const c = COMPARE_CASES[idx];
+      document.getElementById('cmp-hsa-title').innerHTML = c.hsaTitle;
+      document.getElementById('cmp-isa-title').innerHTML = c.isaTitle;
+      document.getElementById('cmp-hsa-tree').innerHTML = c.hsaHtml;
+      document.getElementById('cmp-isa-tree').innerHTML = c.isaHtml;
+      document.getElementById('cmp-rule').innerHTML = `
+        <span class="rule-badge">${c.takeawayBadge}</span>
+        <h4>${c.takeawayTitle}</h4>
+        <p>${c.takeawayText}</p>
+      `;
+    }
+
+    /* =========================================================================
+       TAB 4: SPOT THE SHARE (INTERACTIVE DRILL)
+    ========================================================================= */
+    const QUIZ = [
+      {
+        prompt: "A Christian man dies intestate leaving his Widow (W) and two surviving sons (S1, S2). What is S1's share under ISA 1925?",
+        tree: `
+          <div class="tree-level"><div class="node root"><div class="node-name">Christian Intestate P</div></div></div>
+          <div class="connector-v"></div>
+          <div class="tree-level">
+            <div class="node alive"><div class="node-name">Widow W</div><div class="share-pill">Sec. 33(a)</div></div>
+            <div class="node alive" style="border-width:3px; border-color:#1e40af;"><div class="node-name">Son S1 (?)</div></div>
+            <div class="node alive"><div class="node-name">Son S2</div></div>
+          </div>
+        `,
+        options: ["1/3 of the estate", "1/2 of the estate", "1/4 of the estate", "2/3 of the estate"],
+        answer: 0,
+        explanation: "<strong>Correct!</strong> Under ISA Section 33(a), Widow W takes 1/3, and the remaining 2/3 is divided equally between S1 and S2—giving S1 <strong>1/3</strong> (half of 2/3)."
+      },
+      {
+        prompt: "A Christian intestate dies leaving no widow and no living children. His predeceased Son A left 3 children, and predeceased Daughter B left 1 child. What share does Daughter B's sole child take?",
+        tree: `
+          <div class="tree-level"><div class="node root"><div class="node-name">Christian Intestate P</div></div></div>
+          <div class="connector-v"></div>
+          <div class="tree-level">
+            <div class="branch-group">
+              <div class="node deceased" style="width:100%;"><div class="node-name">Son A (Predeceased)</div></div>
+              <div class="sub-children">
+                <div class="node alive"><div class="node-name">GC 1</div></div>
+                <div class="node alive"><div class="node-name">GC 2</div></div>
+                <div class="node alive"><div class="node-name">GC 3</div></div>
+              </div>
+            </div>
+            <div class="branch-group">
+              <div class="node deceased" style="width:100%;"><div class="node-name">Daughter B (Predeceased)</div></div>
+              <div class="sub-children">
+                <div class="node alive" style="border-width:3px; border-color:#1e40af;"><div class="node-name">GC 4 (?)</div></div>
+              </div>
+            </div>
+          </div>
+        `,
+        options: ["1/2 (per stirpes)", "1/4 (per capita)", "1/3", "1/6"],
+        answer: 1,
+        explanation: "<strong>Correct!</strong> Under <strong>ISA Section 38</strong>, when all children are predeceased, all surviving grandchildren stand in equal degree and take <em>per capita</em>: 4 grandchildren = <strong>1/4 each</strong>."
+      },
+      {
+        prompt: "Now apply the Hindu Succession Act, 1956 to the EXACT same tree above (Hindu male intestate, both children predeceased; Son A left 3 children, Daughter B left 1 child). What does Daughter B's child (GC 4) take?",
+        tree: `
+          <div class="tree-level"><div class="node root"><div class="node-name">Hindu Male Intestate P</div></div></div>
+          <div class="connector-v"></div>
+          <div class="tree-level">
+            <div class="branch-group">
+              <div class="node deceased" style="width:100%;"><div class="node-name">Son A (Predeceased)</div></div>
+              <div class="sub-children">
+                <div class="node alive"><div class="node-name">GC 1</div></div>
+                <div class="node alive"><div class="node-name">GC 2</div></div>
+                <div class="node alive"><div class="node-name">GC 3</div></div>
+              </div>
+            </div>
+            <div class="branch-group">
+              <div class="node deceased" style="width:100%;"><div class="node-name">Daughter B (Predeceased)</div></div>
+              <div class="sub-children">
+                <div class="node alive" style="border-width:3px; border-color:#1e40af;"><div class="node-name">GC 4 (?)</div></div>
+              </div>
+            </div>
+          </div>
+        `,
+        options: ["1/4 (per capita)", "1/2 (per stirpes)", "1/3", "0"],
+        answer: 1,
+        explanation: "<strong>Correct!</strong> Under <strong>HSA Section 10, Rule 3</strong>, heirs in the branch of each predeceased child take <em>per stirpes</em>. Daughter B's branch gets <strong>1/2</strong>, so GC 4 takes the entire <strong>1/2</strong>."
+      },
+      {
+        prompt: "A Hindu male dies intestate leaving his Mother (M), Widow (W), and the Widow (SW) + 1 Son (GS) of a predeceased son. What share does the predeceased son's widow (SW) take?",
+        tree: `
+          <div class="tree-level"><div class="node root"><div class="node-name">Hindu Male Intestate P</div></div></div>
+          <div class="connector-v"></div>
+          <div class="tree-level">
+            <div class="node alive"><div class="node-name">Mother M</div></div>
+            <div class="node alive"><div class="node-name">Widow W</div></div>
+            <div class="branch-group">
+              <div class="node deceased" style="width:100%;"><div class="node-name">Predeceased Son</div></div>
+              <div class="sub-children">
+                <div class="node alive" style="border-width:3px; border-color:#1e40af;"><div class="node-name">Son's Widow SW (?)</div></div>
+                <div class="node alive"><div class="node-name">Grandson GS</div></div>
+              </div>
+            </div>
+          </div>
+        `,
+        options: ["0 (Excluded by Grandson)", "1/6", "1/3", "1/4"],
+        answer: 1,
+        explanation: "<strong>Correct!</strong> Three primary Class I units exist (Mother = 1/3, Widow = 1/3, Predeceased Son's branch = 1/3). Under <strong>HSA Section 10, Rule 4</strong>, SW and GS divide the 1/3 branch equally: <strong>1/6 each</strong>."
+      },
+      {
+        prompt: "A Christian bachelor dies intestate leaving no children, no father, his Mother (M), one living Brother (B1), and two children (N1, N2) of a predeceased Sister. What does N1 take?",
+        tree: `
+          <div class="tree-level"><div class="node root"><div class="node-name">Christian Bachelor P (Father Dead)</div></div></div>
+          <div class="connector-v"></div>
+          <div class="tree-level">
+            <div class="node alive"><div class="node-name">Mother M</div></div>
+            <div class="node alive"><div class="node-name">Brother B1</div></div>
+            <div class="branch-group">
+              <div class="node deceased" style="width:100%;"><div class="node-name">Predeceased Sister</div></div>
+              <div class="sub-children">
+                <div class="node alive" style="border-width:3px; border-color:#1e40af;"><div class="node-name">N1 (?)</div></div>
+                <div class="node alive"><div class="node-name">N2</div></div>
+              </div>
+            </div>
+          </div>
+        `,
+        options: ["1/4", "1/6", "1/3", "0 (Excluded by Mother & Brother)"],
+        answer: 1,
+        explanation: "<strong>Correct!</strong> Under <strong>ISA Sections 43 &amp; 44</strong>, Mother (1/3), Brother B1 (1/3), and Predeceased Sister's branch (1/3) share equally. N1 and N2 split their mother's 1/3 branch equally: <strong>1/6 each</strong>."
+      }
+    ];
+
+    let qIdx = 0;
+    let score = 0;
+    const answeredSet = new Set();
+
+    function renderQuiz() {
+      const q = QUIZ[qIdx];
+      document.getElementById('quiz-progress').textContent = `Question ${qIdx + 1} of ${QUIZ.length}`;
+      document.getElementById('quiz-score').textContent = `Score: ${score} / ${QUIZ.length}`;
+      document.getElementById('quiz-tree').innerHTML = q.tree;
+      document.getElementById('quiz-prompt').textContent = q.prompt;
+      const fb = document.getElementById('quiz-feedback');
+      fb.className = 'quiz-feedback';
+      fb.innerHTML = '';
+
+      const opts = document.getElementById('quiz-options');
+      opts.innerHTML = '';
+      q.options.forEach((label, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-opt';
+        btn.textContent = label;
+        btn.onclick = () => {
+          document.querySelectorAll('.quiz-opt').forEach((b, bi) => {
+            b.disabled = true;
+            if (bi === q.answer) b.classList.add('correct');
+            else if (bi === i) b.classList.add('wrong');
+          });
+          if (i === q.answer && !answeredSet.has(qIdx)) {
+            score++;
+            answeredSet.add(qIdx);
+            document.getElementById('quiz-score').textContent = `Score: ${score} / ${QUIZ.length}`;
+          }
+          fb.innerHTML = q.explanation;
+          fb.style.background = i === q.answer ? 'var(--green-bg)' : 'var(--gold-bg)';
+          fb.style.color = i === q.answer ? 'var(--green)' : 'var(--gold-dark)';
+          fb.classList.add('show');
+        };
+        opts.appendChild(btn);
+      });
+    }
+
+    function nextQuiz() {
+      qIdx = (qIdx + 1) % QUIZ.length;
+      renderQuiz();
+    }
+
+    function prevQuiz() {
+      qIdx = (qIdx - 1 + QUIZ.length) % QUIZ.length;
+      renderQuiz();
+    }
+
+    /* =========================================================================
+       INITIALIZE ALL TABS
+    ========================================================================= */
+    renderSandbox();
+    renderISA(0);
+    renderCompare(0);
+    renderQuiz();
+  </script>
+
+</body></html>
