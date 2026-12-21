@@ -1,109 +1,88 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Forensics — Law Course Portal</title>
+  <title>Interactive Law Courses</title>
   <style>
     :root { --navy: #172b40; --blue: #315d7a; --paper: #f4f2ed; --ink: #192638; --muted: #657181; --line: #d8dde3; }
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 system-ui, Arial, sans-serif; }
-    header { background: var(--navy); color: #fff; padding: 32px 20px; }
-    .header-inner { max-width: 1000px; margin: 0 auto; }
-    .back-link { color: #bdd2e0; text-decoration: none; font-size: .85rem; font-weight: 700; display: inline-block; margin-bottom: 10px; }
-    .back-link:hover { color: #fff; }
+    header { background: var(--navy); color: #fff; padding: 44px 20px; text-align: center; }
     .eyebrow { font-size: .75rem; letter-spacing: .16em; text-transform: uppercase; color: #bdd2e0; font-weight: 800; }
-    h1 { font: 700 clamp(1.8rem, 4vw, 2.5rem)/1.2 Georgia, serif; margin: .3rem 0; }
-    header p { color: #dce6ed; margin: .4rem 0 0; max-width: 680px; }
-    main { max-width: 1000px; margin: 28px auto 60px; padding: 0 16px; }
-    .topic-group { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 24px; box-shadow: 0 6px 20px #172b400a; margin-bottom: 28px; }
-    .group-header { border-bottom: 1px solid var(--line); padding-bottom: 14px; margin-bottom: 18px; }
-    .group-tag { display: inline-block; background: #edf3f6; color: var(--blue); font-size: .72rem; font-weight: 800; padding: 3px 10px; border-radius: 99px; letter-spacing: .06em; text-transform: uppercase; }
-    .group-header h2 { font: 700 1.45rem/1.25 Georgia, serif; color: var(--navy); margin: 8px 0 4px; }
-    .group-header p { color: var(--muted); font-size: .92rem; margin: 0; }
-    .tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
-    .tab-btn { background: var(--paper); border: 1px solid var(--line); color: var(--navy); padding: 11px 16px; border-radius: 10px; font-weight: 700; font-size: .92rem; cursor: pointer; transition: all .15s; text-align: left; }
-    .tab-btn:hover { border-color: var(--blue); }
-    .tab-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
-    .tab-sub { display: block; font-size: .76rem; font-weight: 500; opacity: .82; margin-top: 2px; }
-    .toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
-    .toolbar h3 { font: 700 1.05rem/1.3 Georgia, serif; color: var(--navy); margin: 0; }
-    .open-btn { background: var(--blue); color: #fff; text-decoration: none; padding: 7px 13px; border-radius: 7px; font-size: .82rem; font-weight: 700; }
-    .open-btn:hover { background: var(--navy); }
-    .panel { display: none; }
-    .panel.active { display: block; }
-    iframe.pdf-frame { width: 100%; height: 76vh; border: 1px solid var(--line); border-radius: 8px; background: #eef1f4; }
-    .simulator-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; padding: 10px 14px; border-radius: 8px; background: #fff; color: var(--navy); font-weight: 700; text-decoration: none; }
-    .simulator-link:hover { background: #dce6ed; }  </style>
+    h1 { font: 700 clamp(2rem, 5vw, 3rem)/1.15 Georgia, serif; margin: .5rem 0; }
+    header p { color: #dce6ed; max-width: 640px; margin: .5rem auto 0; }
+    main { max-width: 960px; margin: 32px auto; padding: 0 16px 60px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 6px 20px #172b400a; transition: transform .15s, border-color .15s; }
+    .card:hover { transform: translateY(-3px); border-color: var(--blue); }
+    .tag { display: inline-block; background: #edf3f6; color: var(--blue); font-size: .75rem; font-weight: 800; padding: 4px 10px; border-radius: 99px; letter-spacing: .06em; text-transform: uppercase; width: fit-content; }
+    h2 { font: 700 1.32rem/1.25 Georgia, serif; color: var(--navy); margin: 14px 0 8px; overflow-wrap: break-word; }
+    p.desc { color: var(--muted); font-size: .95rem; margin: 0 0 22px; }
+    a.btn { display: inline-block; background: var(--navy); color: #fff; text-decoration: none; padding: 12px 18px; border-radius: 8px; font-weight: 700; text-align: center; }
+    a.btn:hover { background: var(--blue); }
+    a.btn.muted { background: #e8edf0; color: var(--muted); }
+    footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 20px; }
+  </style>
 </head>
 <body>
   <header>
-    <div class="header-inner">
-      <a class="back-link" href="../index.html">&larr; All Courses</a>
-      <div class="eyebrow">Forensic Science &amp; Law · Illustrated Series</div>
-      <h1>Forensics</h1>
-      <p>Visual case studies and scientific principles connecting forensic medicine, physical evidence, and courtroom standards.</p>
-    </div>
-      <a class="simulator-link" href="https://indumathi-lawprof.github.io/Forensics4Lawyers/" target="_blank" rel="noopener noreferrer">Explore the course simulations <span aria-hidden="true">→</span></a>  </header>
-
+    <div class="eyebrow">Legal Pedagogy &amp; Interactive Case Labs</div>
+    <h1>Law Course Portal</h1>
+    <p>Self-paced statutory challenges, case simulations, and interactive courtroom exercises.</p>
+  </header>
   <main>
-    <!-- TOPIC GROUP 1: HARD TISSUE FORENSICS -->
-    <section class="topic-group">
-      <div class="group-header">
-        <span class="group-tag">Module 1 · 3 Parts</span>
-        <h2>Hard Tissue Forensics</h2>
-        <p>The Silent Witnesses: How skeletal remains, facial reconstruction, and dental evidence establish identity when soft tissue is gone.</p>
-      </div>
-
-      <div class="tabs">
-        <button class="tab-btn active" onclick="showPart('ht', 1, this)">
-          Part 1: What Bones Tell Us
-          <span class="tab-sub">Skeletal Remains &amp; Superimposition</span>
-        </button>
-        <button class="tab-btn" onclick="showPart('ht', 2, this)">
-          Part 2: Putting a Face to a Name
-          <span class="tab-sub">3D Facial Reconstruction &amp; Age Estimation</span>
-        </button>
-        <button class="tab-btn" onclick="showPart('ht', 3, this)">
-          Part 3: Teeth (Forensic Odontology)
-          <span class="tab-sub">Dental Records &amp; Courtroom Scrutiny</span>
-        </button>
-      </div>
-
-      <div id="ht-1" class="panel active">
-        <div class="toolbar">
-          <h3>Part 1 — The Silent Witnesses: What Bones Tell Us</h3>
-          <a class="open-btn" href="Part1.pdf" target="_blank">Open Fullscreen PDF &nearr;</a>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="tag">4 Interactive Modules</span>
+          <h2>Interpretation of Statutes</h2>
+          <p class="desc">Explore incorporation by reference, Section 8 of the General Clauses Act, repeal savings clauses, and judicial canons through interactive labs and courtroom duels.</p>
         </div>
-        <iframe class="pdf-frame" src="Part1.pdf" title="Part 1: What Bones Tell Us"></iframe>
+        <a class="btn" href="Interpretation-of-Statutes/index.html">Enter Course &rarr;</a>
       </div>
-
-      <div id="ht-2" class="panel">
-        <div class="toolbar">
-          <h3>Part 2 — The Silent Witnesses: Putting a Face to a Name</h3>
-          <a class="open-btn" href="Part2.pdf" target="_blank">Open Fullscreen PDF &nearr;</a>
+      <div class="card">
+        <div>
+          <span class="tag">3 Interactive Modules</span>
+          <h2>Family Law - I</h2>
+          <p class="desc">Master matrimonial reliefs and bare-act provisions across HMA 1955, SMA 1954, IDA 1869, and ICMA 1872 through interactive tile drills and quizzes.</p>
         </div>
-        <iframe class="pdf-frame" src="Part2.pdf" title="Part 2: Putting a Face to a Name"></iframe>
+        <a class="btn" href="FamilyLaw-I/index.html">Enter Course &rarr;</a>
       </div>
-
-      <div id="ht-3" class="panel">
-        <div class="toolbar">
-          <h3>Part 3 — The Silent Witnesses: Teeth (Forensic Odontology)</h3>
-          <a class="open-btn" href="Part3.pdf" target="_blank">Open Fullscreen PDF &nearr;</a>
+      <div class="card">
+        <div>
+          <span class="tag">1 Interactive Module</span>
+          <h2>Family Law - II</h2>
+          <p class="desc">Explore intestate succession rules under the Hindu Succession Act, 1956 and Indian Succession Act, 1925 through interactive <em>per capita</em> vs. <em>per stirpes</em> simulations.</p>
         </div>
-        <iframe class="pdf-frame" src="Part3.pdf" title="Part 3: Teeth (Forensic Odontology)"></iframe>
+        <a class="btn" href="FamilyLaw-II/index.html">Enter Course &rarr;</a>
       </div>
-    </section>
+      <div class="card">
+        <div>
+          <span class="tag">3-Part Illustrated Series</span>
+          <h2>Forensics</h2>
+          <p class="desc">The Silent Witnesses: Comic case studies on skeletal identification, clay and 3D facial reconstruction, and forensic odontology.</p>
+        </div>
+        <a class="btn" href="Forensics/index.html">Enter Course &rarr;</a>
+      </div>
+      <div class="card">
+        <div>
+          <span class="tag">Visual Case Digests</span>
+          <h2>Interesting Case Collections</h2>
+          <p class="desc">Explore landmark and trending judgments across diverse areas of law through illustrated multi-part comic stories and legal briefs.</p>
+        </div>
+        <a class="btn" href="InterestingCaseCollections/index.html">Enter Collection &rarr;</a>
+      </div>
+    </div>
   </main>
-
-  <script>
-    function showPart(group, num, btn) {
-      const section = btn.closest('.topic-group');
-      section.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-      section.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById(group + '-' + num).classList.add('active');
-      btn.classList.add('active');
-    }
-  </script>
+  <footer>
+    <div style="font-weight:700; color:#172b40; margin-bottom:4px;">
+      Original Content &amp; Simulations by Ms. Indumathi S &middot; Assistant Professor &ndash; II, <a href="https://www.sastra.edu/staffprofiles/schools/law.php" target="_blank" rel="noopener" style="color:#315d7a; text-decoration:underline;">School of Law, SASTRA</a>
+    </div>
+    <div>Based on original lecture notes &amp; course materials &middot; <a href="mailto:indumathi@law.sastra.edu" style="color:#315d7a; text-decoration:none;">indumathi@law.sastra.edu</a></div>
+    <div style="margin-top:12px;">
+      <img src="https://visitor-badge.laobi.icu/badge?page_id=Indumathi-LawProf.Law-Courses" alt="Visitor Counter">
+    </div>
+  </footer>
 </body>
 </html>
